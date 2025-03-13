@@ -80,7 +80,7 @@ function AdminDashboard() {
                 <div>
                     <div className="space-y-4 md:space-y-0 md:flex justify-between py-4">
                         <TableSearchBar
-                            selectedRows={filteredRows}
+                            filteredRows={filteredRows}
                             searchTerm={searchTerm}
                             handleSearch={handleSearch}
                             type="users"

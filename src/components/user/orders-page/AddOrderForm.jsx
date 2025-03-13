@@ -3,7 +3,9 @@ import { useForm } from "react-hook-form";
 import { 
     Dialog, TextField, 
     Button, DialogTitle, 
-    DialogContent, DialogActions 
+    DialogContent, DialogActions,
+    Select, MenuItem,
+    FormControl, InputLabel
 } from '@mui/material';
 import { useState } from "react";
 import PaymentsForm from "./PaymentsForm";
@@ -67,8 +69,8 @@ function AddOrderForm({ setIsAddOpen, refetch, isAddOpen}) {
         <div>
             <Dialog fullWidth={true} maxWidth={"sm"} open={isAddOpen} onClose={() => setIsAddOpen(false)}>
                 <DialogTitle>Add Customer Order</DialogTitle>
-                <DialogContent>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <DialogContent >
+                    <div className="md:grid grid-cols-2 gap-10 pt-2 mb-1">
                         <SearchClientInput  
                             register={register}
                             onValueChange={(client)=> setSelectedCustomer(client)}
@@ -102,16 +104,25 @@ function AddOrderForm({ setIsAddOpen, refetch, isAddOpen}) {
                             />
                             {errors.collectionDate && <p className="text-[12px] text-[#ff0000a1]">{errors.collectionDate.message}</p>}
                         </div>
-                        <div>
-                            <TextField
-                                label="Completion Status"
-                                fullWidth
-                                required
-                                margin="dense"
-                                {...register('completionStatus', { required: 'Customer phone number is required.'})}
-                            />
-                            {errors.completionStatus && <p className="text-[12px] text-[#ff0000a1]">{errors.completionStatus.message}</p>}
-
+                        <div className="w-full">
+                            <FormControl fullWidth sx={{ marginTop: "9px"}}>
+                                <InputLabel id="completion-status" className="z-10">Completion Status</InputLabel>
+                                <Select
+                                    labelId="completion-status"
+                                    id="completionStatus"
+                                    {...register("completionStatus", { required: "Role is required" })}
+                                    defaultValue=""
+                                >
+                                <MenuItem value="Pending">Pending</MenuItem>
+                                <MenuItem value="InProgress">In Progress</MenuItem>
+                                <MenuItem value="Complete">Complete</MenuItem>
+                                </Select>
+                            </FormControl>
+                            {errors.completionStatus && (
+                                <p className="text-[12px] text-[#ff0000a1]">
+                                {errors.completionStatus.message}
+                                </p>
+                            )}
                         </div>
                     </div>
                     <Button onClick={() => setOpenPayments(!openPayments)}>
