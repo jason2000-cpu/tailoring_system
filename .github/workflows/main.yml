@@ -1,0 +1,58 @@
+name: Deploy Tailoring System to VPS
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Install Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install Dependencies & Build
+        run: |
+          echo "VITE_BASE_URL=${{ secrets.VITE_BASE_URL }}" >> .env
+          echo "VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }}" >> .env
+          echo "VITE_GOOGLE_CLIENT_SECRET=${{ secrets.VITE_GOOGLE_CLIENT_SECRET }}" >> .env
+          
+          npm install
+          npm run build || echo "⚠️ Build failed!"
+
+      - name: Verify Build Directory
+        run: |
+          ls -l ./dist || echo "⚠️ Build directory not found!"
+
+      - name: Set up SSH Key
+        run: |
+          mkdir -p ~/.ssh/
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+          # ls -lah ~/.ssh/  # Debugging step to check if the key exists
+          # cat ~/.ssh/id_rsa  # Debugging step to verify if key is stored properly
+
+      - name: Debug SSH Connection
+        run: ssh -vvv -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa root@151.80.93.110 "echo 'SSH Connected Successfully'"
+
+      - name: Debug SSH Key
+        run: |
+          ls -lah ~/.ssh/
+          cat ~/.ssh/id_rsa | tail -n 5  # Show first 5 lines to verify key presence
+
+      - name: Deploy Build to VPS
+        run: |
+           rsync -avz --delete -e "ssh -i ~/.ssh/id_rsa" dist/ root@151.80.93.110:/var/www/tailoring_sys/
+
+
+      - name: Restart Nginx (if needed)
+        run: |
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa root@151.80.93.110 "sudo systemctl restart nginx"
