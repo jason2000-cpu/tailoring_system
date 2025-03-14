@@ -66,7 +66,7 @@ function ContextProvider({ children }) {
             const message = error.networkError?.result?.errors[0].message;
             console.log(error)
             if (message === 'Unauthorized') navigate("/")
-            console.log("ERROR MESSAGE:::", error.networkError.result.errors[0].message);
+            // console.log("ERROR MESSAGE:::", error.networkError.result.errors[0].message);
             error.graphQLErrors.some(err => console.log("Error CODE:::",err.extensions.code));
             client.clearStore();
             client.resetStore()
