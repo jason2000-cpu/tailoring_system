@@ -1,17 +1,39 @@
 import PropTypes from "prop-types";
+import { useState } from "react";
 import { Paper, Avatar, Button } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
+import { useMutation, useQuery } from "@apollo/client";
+import { FETCH_ALL_USERS_QUERY, TOGGLE_ACTIVATION_MUTATION } from "../../mutations/userMutations";
+import { ScaleLoadingSpinner } from "../user/UI/LoadingSpinner";
+import AlertHandler from "../AlertHandler";
 
 function UsersTable({ filteredRows, handleSelectionChange }) {
+    const [ message, setMessage ] = useState('')
+    const [ openAlert, setOpenAlert ] = useState(false);
+    const [ severity, setSeverity ] = useState('');
 
+    const { refetch } = useQuery(FETCH_ALL_USERS_QUERY);
+    const [ toggleActivation, { loading }] = useMutation(TOGGLE_ACTIVATION_MUTATION);
 
-  const handleActivate = (data) => {
-    console.log("USER TO ACTIVATE:::", data)
-  }
+    const handleActivation = async (row) => {
+      try {
+        const response = await toggleActivation({ variables: { userId: Number(row.id) }})
+        const { status, message } = response.data.toggleActivation;
+        // console.log(status, message)
+        if (status === 'Success') {
+          setMessage(message)
+          setOpenAlert(true);
+          setSeverity('success')
+          await refetch();
+        }
 
-  const handleDeActivate = (data) => {
-    console.log("USER TO DEACTIVATE:::", data)
-  }
+      }catch(error) {
+        console.log(error.message)
+        setMessage(error.message)
+        setOpenAlert(true);
+        setSeverity('error')
+      }
+    }
 
     const columns = [
       { field: 'id', headerName: 'ID', width: 50 },
@@ -115,8 +137,7 @@ function UsersTable({ filteredRows, handleSelectionChange }) {
                             
                             onClick={(e) => {
                                 e.stopPropagation();
-                                alert('De-Activating User Account');
-                                handleDeActivate(params.row)
+                                handleActivation(params.row)
                             }}
                             >
                             De-Activate Account
@@ -125,8 +146,7 @@ function UsersTable({ filteredRows, handleSelectionChange }) {
                         <Button
                         onClick={(e) => {
                             e.stopPropagation();
-                            console.log("ROW CLICKED::::", params.row)
-                            handleActivate(params.row)
+                            handleActivation(params.row)
                         }}
                         >
                             Activate Account
@@ -142,22 +162,34 @@ function UsersTable({ filteredRows, handleSelectionChange }) {
     ];
   
       return (
-          <Paper className="md:w-full overflow-x-auto md:h-[390px]" >
-  
-          {/* DataGrid Table */}
-          <DataGrid
-            rows={filteredRows}
-            columns={columns}
-            pageSize={2}
-            rowsPerPageOptions={[5, 10]}
-            checkboxSelection
-            disableSelectionOnClick
-            onRowSelectionModelChange={handleSelectionChange}
-            sx={{ border: 0 }}
-            // rowHeight={0}
-          />
-    
-        </Paper>
+        <div>
+            <Paper className="md:w-full overflow-x-auto md:h-[390px]" >
+      
+              {/* DataGrid Table */}
+              <DataGrid
+                rows={filteredRows}
+                columns={columns}
+                pageSize={2}
+                rowsPerPageOptions={[5, 10]}
+                checkboxSelection
+                disableSelectionOnClick
+                onRowSelectionModelChange={handleSelectionChange}
+                sx={{ border: 0 }}
+                // rowHeight={0}
+              />
+        
+            </Paper>
+            {
+              loading && <ScaleLoadingSpinner loading={loading} />
+            }
+
+            <AlertHandler 
+                severity={severity} 
+                openAlert={openAlert} 
+                setOpenAlert={setOpenAlert} 
+                message={message}
+            />
+        </div>
       )
   }
   

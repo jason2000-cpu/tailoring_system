@@ -29,7 +29,9 @@ function AdminDashboard() {
     if(error) console.log(error)
     }, [data, error])
 
-    const filteredRows = rows?.filter(
+    const filterAdmin = rows.filter( row => row.role !== 'ADMIN');
+
+    const filteredRows = filterAdmin?.filter(
         (row) =>
           row.Fname.toLowerCase().includes(searchTerm.toLowerCase()) ||
           row.Sname.toLowerCase().includes(searchTerm.toLowerCase()) ||

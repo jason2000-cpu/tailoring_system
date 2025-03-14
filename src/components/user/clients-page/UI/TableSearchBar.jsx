@@ -3,7 +3,6 @@ import { IoSearch } from "react-icons/io5";
 
 
 function TableSearchBar({ filteredRows, searchTerm, handleSearch, type}) {
-    console.log("FILTERED ROWS LENGTH:::", filteredRows)
 
     return (
         <div className="md:flex md:space-x-10 space-y-4 md:space-y-0">

@@ -100,3 +100,12 @@ export const ADMIN_UPDATE_USER_MUTATION = gql`
             }
         }
 `
+
+export const TOGGLE_ACTIVATION_MUTATION = gql`
+        mutation ToggleActivation($userId: Int!) {
+            toggleActivation(userId: $userId) {
+            message
+            status
+            }
+        }
+`

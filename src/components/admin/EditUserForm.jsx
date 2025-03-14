@@ -12,10 +12,14 @@ import { useMutation } from "@apollo/client";
 import { ADMIN_UPDATE_USER_MUTATION } from "../../mutations/userMutations";
 import BusinessForm from "./BusinessForm";
 import { ScaleLoadingSpinner } from "../user/UI/LoadingSpinner";
+import AlertHandler from "../AlertHandler";
 
 
 function EditUserForm({ setIsEditOpen, refetch, editRow, isEditOpen}) {
-    const [ openBusiness, setOpenBusiness ] = useState(false)
+    const [ openBusiness, setOpenBusiness ] = useState(false);
+    const [ message, setMessage ] = useState('')
+    const [ openAlert, setOpenAlert ] = useState(false);
+    const [ severity, setSeverity ] = useState('');
     const [ updateUser, { loading }] = useMutation(ADMIN_UPDATE_USER_MUTATION); 
     const { 
         register,
@@ -53,115 +57,128 @@ function EditUserForm({ setIsEditOpen, refetch, editRow, isEditOpen}) {
             console.log(response)
             const { status, message }  = response.data.updateUser;
             if (status === "Success") {
-                reset()
+                reset();
+                setMessage(message)
+                setOpenAlert(true);
+                setSeverity('success')
                 await refetch();
                 setIsEditOpen(false)
             }
 
-            alert(message)
         } catch (error) {
             console.log(error.message)
-            alert(error.message)
+            setMessage(error.message)
+            setOpenAlert(true);
+            setSeverity('error')
         }
       }
 
     return (
-        <Dialog fullWidth={true} maxWidth={"sm"} open={isEditOpen} onClose={() => setIsEditOpen(false)}>
-            <DialogTitle>Creat New User</DialogTitle>
-            <DialogContent>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
-                    <div>
-                        <TextField
-                            label="First Name"
-                            fullWidth
-                            required
-                            margin="dense"
-                            {...register('Fname', { required: 'First name is required.'})}
-                        />
-                        {errors.Fname && <p className="text-[12px] text-[#ff0000a1]">{errors.Fname.message}</p>}
+        <div>
+            <Dialog fullWidth={true} maxWidth={"sm"} open={isEditOpen} onClose={() => setIsEditOpen(false)}>
+                <DialogTitle>Creat New User</DialogTitle>
+                <DialogContent>
+                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                        <div>
+                            <TextField
+                                label="First Name"
+                                fullWidth
+                                required
+                                margin="dense"
+                                {...register('Fname', { required: 'First name is required.'})}
+                            />
+                            {errors.Fname && <p className="text-[12px] text-[#ff0000a1]">{errors.Fname.message}</p>}
+                        </div>
+                        <div>
+                            <TextField
+                                label="Second Name"
+                                fullWidth
+                                required
+                                margin="dense"
+                                {...register('Sname', { required: 'Last name is required.'})}
+                            />
+                            {errors.Sname && <p className="text-[12px] text-[#ff0000a1]">{errors.Sname.message}</p>}
+                        </div>
                     </div>
-                    <div>
-                        <TextField
-                            label="Second Name"
-                            fullWidth
-                            required
-                            margin="dense"
-                            {...register('Sname', { required: 'Last name is required.'})}
-                        />
-                        {errors.Sname && <p className="text-[12px] text-[#ff0000a1]">{errors.Sname.message}</p>}
-                    </div>
-                </div>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
-                    <div>
-                        <TextField
-                            label="Email"
-                            type="email"
-                            fullWidth
-                            margin="dense"
-                            {...register('email', {
-                                pattern: {
-                                    value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                                    message: 'Please enter a valid email',
-                                },
-                            })}
-                        />
-                        {errors.email && <p className="text-[12px] text-[#ff0000a1]">{errors.email.message}</p>}
-                    </div>
-                    <div>
-                        <TextField
-                            label="Phone"
-                            fullWidth
-                            required
-                            margin="dense"
-                            {...register('phone', { required: 'Phone number is required.'})}
-                        />
-                        {errors.phone && <p className="text-[12px] text-[#ff0000a1]">{errors.phone.message}</p>}
+                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                        <div>
+                            <TextField
+                                label="Email"
+                                type="email"
+                                fullWidth
+                                margin="dense"
+                                {...register('email', {
+                                    pattern: {
+                                        value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                        message: 'Please enter a valid email',
+                                    },
+                                })}
+                            />
+                            {errors.email && <p className="text-[12px] text-[#ff0000a1]">{errors.email.message}</p>}
+                        </div>
+                        <div>
+                            <TextField
+                                label="Phone"
+                                fullWidth
+                                required
+                                margin="dense"
+                                {...register('phone', { required: 'Phone number is required.'})}
+                            />
+                            {errors.phone && <p className="text-[12px] text-[#ff0000a1]">{errors.phone.message}</p>}
 
+                        </div>
                     </div>
-                </div>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
-                    <div>
-                        <Select
-                            name="role"
-                            label="Role"
-                            className="w-full"
-                            {...register('role', { required: 'Role is required'})}
-                        >
-                            <MenuItem value={'ADMIN'}>Admin</MenuItem>
-                            <MenuItem value={'USER'}>User</MenuItem>
-                        </Select>
-                        {errors.role && <p className="text-[12px] text-[#ff0000a1]">{errors.role.message}</p>}
-                    </div>
-                    <div>
-                        <TextField
-                            label="Password"
-                            fullWidth
-                            required
-                            margin="dense"
-                            {...register('password', { required: 'Password number is required.'})}
-                        />
-                        {errors.password && <p className="text-[12px] text-[#ff0000a1]">{errors.password.message}</p>}
+                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                        <div>
+                            <Select
+                                name="role"
+                                label="Role"
+                                className="w-full"
+                                {...register('role', { required: 'Role is required'})}
+                            >
+                                <MenuItem value={'ADMIN'}>Admin</MenuItem>
+                                <MenuItem value={'USER'}>User</MenuItem>
+                            </Select>
+                            {errors.role && <p className="text-[12px] text-[#ff0000a1]">{errors.role.message}</p>}
+                        </div>
+                        <div>
+                            <TextField
+                                label="Password"
+                                fullWidth
+                                required
+                                margin="dense"
+                                {...register('password', { required: 'Password number is required.'})}
+                            />
+                            {errors.password && <p className="text-[12px] text-[#ff0000a1]">{errors.password.message}</p>}
 
+                        </div>
                     </div>
-                </div>
-                <Button onClick={() => setOpenBusiness(!openBusiness)}>
+                    <Button onClick={() => setOpenBusiness(!openBusiness)}>
+                        {
+                            openBusiness ? 'Remove Business' : 'Add Business'
+                        }
+                    </Button>
                     {
-                        openBusiness ? 'Remove Business' : 'Add Business'
+                        openBusiness && <BusinessForm register={register} errors={errors} />
                     }
+                </DialogContent>
+                <DialogActions>
+                <Button onClick={() => setIsEditOpen(false)}>Cancel</Button>
+                <Button onClick={handleSubmit(onSubmit)} variant="contained" color="primary">
+                    Save
                 </Button>
-                {
-                    openBusiness && <BusinessForm register={register} errors={errors} />
-                }
-            </DialogContent>
-            <DialogActions>
-            <Button onClick={() => setIsEditOpen(false)}>Cancel</Button>
-            <Button onClick={handleSubmit(onSubmit)} variant="contained" color="primary">
-                Save
-            </Button>
-            </DialogActions>
+                </DialogActions>
 
-            {loading && <ScaleLoadingSpinner loading={loading} /> }
-        </Dialog>
+                {loading && <ScaleLoadingSpinner loading={loading} /> }
+            </Dialog>
+
+            <AlertHandler 
+                severity={severity} 
+                openAlert={openAlert} 
+                setOpenAlert={setOpenAlert} 
+                message={message}
+            />
+        </div>
     )
 }
 

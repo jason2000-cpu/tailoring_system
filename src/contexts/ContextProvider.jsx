@@ -1,5 +1,7 @@
 import { useApolloClient, useQuery } from "@apollo/client";
 import PropTypes from "prop-types";
+import Swal from 'sweetalert2/dist/sweetalert2.js'
+import 'sweetalert2/src/sweetalert2.scss'
 import { useEffect, useState } from "react";
 import AppContext from "./AppContext";
 import { FETCH_USER_QUERY } from "../mutations/userMutations";
@@ -16,7 +18,6 @@ function ContextProvider({ children }) {
     const [ business, setBusiness ] = useState({});
     const [ businessName, setBusinessName ] = useState('')
     const [ currency, setCurrency ] = useState('');
-    const [ activeStatus, setActiveStatus ] = useState(false);
     const { data, loading, error, refetch } = useQuery(FETCH_USER_QUERY);
     const client = useApolloClient()
 
@@ -29,6 +30,25 @@ function ContextProvider({ children }) {
 
         if (data && data.user) {
             const { user } = data.user;
+            if (!user?.accountStatus) {
+                Swal.fire({
+                  title: "Account Deactivated",
+                  html: "Contact Admin  for Further Support.",
+                  timer: 10000,
+                  timerProgressBar: true,
+                  didOpen: () => {
+                    const timer = Swal.getPopup().querySelector("b");
+                    let timerInterval = setInterval(() => {
+                      if (timer) timer.textContent = `${Swal.getTimerLeft()}`;
+                    }, 100);
+        
+                    Swal.getPopup().addEventListener("close", () => clearInterval(timerInterval));
+                  },
+                }).then(() => {
+                  navigate("/");
+                });
+              }
+
             console.log("CONTEXT USER:::", user)
             setUser(user)
             setRole(user?.role)
@@ -36,7 +56,7 @@ function ContextProvider({ children }) {
             setCurrency(user?.business?.currency);
             setLogo(user?.business?.logo);
             setBusinessName(user?.business?.name)
-            if (user?.accountStatus) setActiveStatus(true)
+            
             setIsLoading(false)
             // console.log("USER ROLE::", data.user.user.role)
         } else if(loading){
@@ -65,7 +85,7 @@ function ContextProvider({ children }) {
         theme, setTheme,
         isLoading, setIsLoading,
         refetch, role, logo,
-        currency, activeStatus,
+        currency,
         businessName, business
     }
 
