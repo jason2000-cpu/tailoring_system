@@ -20,8 +20,6 @@ function DeleteBtn({ selectedRows, handleDelete }) {
 DeleteBtn.propTypes = {
     selectedRows: PropTypes.array.isRequired,
     handleDelete: PropTypes.func.isRequired,
-    handleAddOrder: PropTypes.func.isRequired,
-    handlMarkComplete: PropTypes.func.isRequired
 }
 
 export default DeleteBtn;

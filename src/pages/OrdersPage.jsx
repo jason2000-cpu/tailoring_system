@@ -101,7 +101,7 @@ function OrdersPage() {
   }
     return (
         <UserLayout>
-                <div className="w-[99%] px-2 md:px-4 flex flex-col justify-center">
+                <div className="px-2 md:px-4 flex flex-col justify-center">
                     <div className="space-y-4 md:space-y-0 md:flex justify-between mb-4">
                         <TableSearchBar 
                             filteredRows={filteredRows} 
@@ -118,7 +118,7 @@ function OrdersPage() {
                             handlOpenConfirmDialog={handlOpenConfirmDialog}
                             />
                     </div>
-                    <div className="w-[22.5rem] md:w-full my-4 md:my-0">
+                    <div className=" my-4 md:my-0">
                       {
                         loading ? 
                           <TableSkeleton /> : 

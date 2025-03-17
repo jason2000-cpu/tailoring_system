@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import PropTypes from "prop-types";
-import { useMutation } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { useForm } from "react-hook-form";
 import { 
     Dialog, TextField, 
@@ -9,9 +9,11 @@ import {
 } from '@mui/material';
 import { ADD_PAYMENT_MUTATION } from "../../../mutations/ordersMutations";
 import { ScaleLoadingSpinner } from "../UI/LoadingSpinner";
+import { GET_BUSINESS_INCOME_QUERY } from "../../../mutations/incomeMutations";
 
 
 function AddPaymentForm({ isAddPaymentOpen, setIsAddPaymentOpen, addPaymentRow, refetch }){
+    const { refetch: refreshIncome } = useQuery(GET_BUSINESS_INCOME_QUERY)
     const [ addPayment, { loading }] = useMutation(ADD_PAYMENT_MUTATION);
     const {
         register,
@@ -27,15 +29,17 @@ function AddPaymentForm({ isAddPaymentOpen, setIsAddPaymentOpen, addPaymentRow, 
     }, [addPaymentRow, reset])
 
     const onSubmit = async(data) => {
+        const { totalAmount, paidAmount } = data.payments;
         try {
             const response = await addPayment({ variables: {
                 orderId: Number(data.id),
-                totalAmount: data.payments.totalAmount,
-                paidAmount: data.payments.paidAmount
+                totalAmount: totalAmount,
+                paidAmount: paidAmount
             }})
             
             const { status, message } = response.data.addPayment;
             if(status === 'Success') {
+                if (totalAmount === paidAmount ) await refreshIncome();
                 alert(message);
                 reset();
                 await refetch();
@@ -45,7 +49,6 @@ function AddPaymentForm({ isAddPaymentOpen, setIsAddPaymentOpen, addPaymentRow, 
             console.log(error);
             alert(error.message);
         }
-        
     }
     return (
         <Dialog fullWidth={true} maxWidth={"sm"} open={isAddPaymentOpen} onClose={() => setIsAddPaymentOpen(false)}>

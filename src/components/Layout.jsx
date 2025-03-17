@@ -14,14 +14,16 @@ function Layout({ children }) {
    
     return (
       <ThemeProvider theme={theme}>
-        <div className="flex ">
+        <div>
           {
             isLoading ? <HashLoadingSpinner loading={isLoading} /> : (
               <div className="flex">
                 <SideBar sideBarItems={ user?.role === 'USER' ? userSideBarItems : adminSideBarItems} />
-                <div>
+                <div className="w-full">
                   <TopBar />
-                  { children }
+                  <div>
+                    { children }
+                  </div>
                 </div>
               </div>
             )

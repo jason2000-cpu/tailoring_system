@@ -25,7 +25,7 @@ function MyCalendar({ events, handleSelectEvent }) {
     };
     
     return (
-        <div className="h-[40rem] w-[22.5rem] md:w-full">
+        <div className="h-[78vh] w-[22.5rem] md:w-full">
           <Calendar
             events={formattedEvents}
             startAccessor="start"

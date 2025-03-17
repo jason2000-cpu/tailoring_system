@@ -32,7 +32,7 @@ function ClientsTable({ filteredRows, handleSelectionChange}) {
   ];
 
   return (
-    <Paper className='md:w-full overflow-x-auto md:h-[390px]' >
+    <Paper className={`md:w-full overflow-x-auto md:h-[54vh]`} >
 
       <div className='w-full'>
         <DataGrid
@@ -43,7 +43,7 @@ function ClientsTable({ filteredRows, handleSelectionChange}) {
           checkboxSelection
           disableSelectionOnClick
           onRowSelectionModelChange={handleSelectionChange}
-          sx={{ border: 0 }}
+          // sx={{ border: 0 }}
         />
       </div>
 

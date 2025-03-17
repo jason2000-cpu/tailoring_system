@@ -49,6 +49,7 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
         }
     
       }
+      const isPaymentFull = payments && payments?.totalAmount !== 0 && payments.totalAmount === payments.paidAmount;
 
     return (
         <Dialog open={confirmDialogOpen} onClose={()=> setconfirmDialogOpen(false)} >
@@ -56,17 +57,17 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
             <DialogContent>
                 {
                     !payments || payments?.totalAmount === 0 ? 
-                    'This order has no payments. Are you sure you want to mark it as complete?' 
+                    'This order has no payments.' 
                     : 
                     payments.totalAmount !== payments.paidAmount ? 
-                    'This Order has pending payments. Are you sure you want to mark it as complete?' 
+                    'This Order has pending payments.' 
                     :
                     'Are you sure you want to mark this order as complete?'
                 }
             </DialogContent>
             <DialogActions>
                 <Button 
-                    sx={{ paddingX: 1, paddingY: 0}} 
+                    sx={{ paddingX: 1, paddingY: 0 }} 
                     onClick={()=> setconfirmDialogOpen(false)} 
                     color="secondary"
                     >
@@ -74,7 +75,7 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
                 </Button>
                 <Button 
                     onClick={handlMarkComplete} 
-                    sx={{ paddingX: 1, paddingY: 0}} 
+                    sx={{ paddingX: 1, paddingY: 0, display: `${!isPaymentFull && 'none'}`}} 
                     variant="outlined" 
                     color="primary"
                     >

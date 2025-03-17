@@ -73,7 +73,6 @@ function HistoryTable({ filteredRows, handleSelectionChange }) {
 HistoryTable.propTypes = {
   filteredRows: PropTypes.array.isRequired,
   handleSelectionChange: PropTypes.func.isRequired,
-  handleAddPayment: PropTypes.func.isRequired
 }
 
 export default HistoryTable;

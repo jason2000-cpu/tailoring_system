@@ -62,7 +62,6 @@ const CalendarPage = () => {
       const response =  await deleteEvent({ variables: { eventId: Number(eventId) }})
       const { status, message } = response.data.deleteEvent;
       
-      alert(message)
       if (status === 'Success') {
         await refetch(); 
         setMessage(message)
