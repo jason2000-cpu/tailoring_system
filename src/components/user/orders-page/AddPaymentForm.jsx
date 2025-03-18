@@ -3,13 +3,14 @@ import PropTypes from "prop-types";
 import { useMutation, useQuery } from "@apollo/client";
 import { useForm } from "react-hook-form";
 import { 
-    Dialog, TextField, 
-    Button, DialogTitle, 
-    DialogContent, DialogActions 
+    Dialog,DialogTitle,
+    Button,DialogActions,  
+    DialogContent
 } from '@mui/material';
 import { ADD_PAYMENT_MUTATION } from "../../../mutations/ordersMutations";
 import { ScaleLoadingSpinner } from "../UI/LoadingSpinner";
 import { GET_BUSINESS_INCOME_QUERY } from "../../../mutations/incomeMutations";
+import PaymentsForm from "./PaymentsForm";
 
 
 function AddPaymentForm({ isAddPaymentOpen, setIsAddPaymentOpen, addPaymentRow, refetch }){
@@ -55,36 +56,7 @@ function AddPaymentForm({ isAddPaymentOpen, setIsAddPaymentOpen, addPaymentRow, 
             <DialogTitle>Add Customer Order</DialogTitle>
             <DialogContent>
                 <div>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
-                        <div className="w-full">
-                            <TextField
-                                label="Total Amount"
-                                fullWidth
-                                required
-                                margin="dense"
-                                {...register('payments.totalAmount', { 
-                                    required: 'Paid Amount required.',
-                                    valueAsNumber: true,
-                                    validate: (value) => Number.isInteger(value) || 'Must be a Number'
-                                    })}
-                            />
-                            {errors.payments?.totalAmount && <p className="text-[12px] text-[#ff0000a1]">{errors.payments.totalAmount.message}</p>}
-                        </div>
-                        <div>
-                            <TextField
-                                label="Paid Amount"
-                                fullWidth
-                                required
-                                margin="dense"
-                                {...register('payments.paidAmount', { 
-                                    required: 'Paid Amount required.',
-                                    valueAsNumber: true,
-                                    validate: (value) => Number.isInteger(value) || 'Must be a Number'
-                                    })}
-                            />
-                            {errors.payments?.paidAmount && <p className="text-[12px] text-[#ff0000a1]">{errors.payments.paidAmount.message}</p>}
-                        </div>
-                    </div>           
+                    <PaymentsForm register={register} errors={errors} />
                 </div>
             </DialogContent>
             <DialogActions>

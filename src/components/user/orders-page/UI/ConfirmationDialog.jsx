@@ -6,12 +6,14 @@ import { ScaleLoadingSpinner } from "../../UI/LoadingSpinner";
 import { GET_BUSSINESS_ORDERS_QUERY, UPDATE_CUSTOMER_ORDER_MUTATION } from "../../../../mutations/ordersMutations";
 import AlertHandler from "../../../AlertHandler";
 import { GET_BUSSINESS_CUSTOMERS_QUERY } from "../../../../mutations/customersResolvers";
+import { GET_LAST_30D_INCOME } from "../../../../mutations/incomeMutations";
 
 
 function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDialogOpen }) {
     const [ message, setMessage ] = useState('')
     const [ openAlert, setOpenAlert ] = useState(false);
     const [ severity, setServerity ] = useState('');
+    const { refetch: refreshIncome }  = useQuery(GET_LAST_30D_INCOME);
     const { refetch: refreshOrders } = useQuery(GET_BUSSINESS_ORDERS_QUERY);
     const { refetch: refreshCustomers } = useQuery(GET_BUSSINESS_CUSTOMERS_QUERY)
     const [ updateOrder, { loading }] = useMutation(UPDATE_CUSTOMER_ORDER_MUTATION);
@@ -27,12 +29,12 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
           }})
           const { status, message } = response.data.updateOrder;
           if(status === "Success") {
-            console.log(status, message)
+            await refreshIncome();
+            await refreshCustomers();
+            await refreshOrders();
             setMessage('Order Marked Complete')
             setServerity('success')
             setOpenAlert(true);
-            await refreshCustomers();
-            await refreshOrders();
           } else {
             setMessage(message)
             setServerity('error')
