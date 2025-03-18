@@ -4,8 +4,9 @@ import PropTypes from "prop-types";
 
 function EditDeleteAddBtns({ selectedRows, handlOpenConfirmDialog, handleDelete, handleAddOrder  }) {
     return (
-        <div className="space-x-6">
+        <div className="space-x-3 md:space-x-6 flex justify-center items-center">
             <Button
+                sx={{ fontSize: { xs: 12, sm: 16 }, }}
                 variant="contained"
                 color="error"
                 disabled={selectedRows?.length === 0}
@@ -14,6 +15,7 @@ function EditDeleteAddBtns({ selectedRows, handlOpenConfirmDialog, handleDelete,
             Delete
             </Button>
             <Button
+                sx={{ fontSize: { xs: 12, sm: 16 }, }}
                 variant="contained"
                 color="primary"
                 disabled={selectedRows?.length !== 1}
@@ -22,6 +24,7 @@ function EditDeleteAddBtns({ selectedRows, handlOpenConfirmDialog, handleDelete,
             Mark Complete
             </Button>
             <Button
+                sx={{ fontSize: { xs: 12, sm: 16 }, }}
                 variant="contained"
                 color="secondary"
                 onClick={handleAddOrder}

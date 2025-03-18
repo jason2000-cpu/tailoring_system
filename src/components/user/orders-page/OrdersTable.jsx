@@ -115,7 +115,7 @@ function OrdersTable({ filteredRows, handleSelectionChange, handleAddPayment }) 
   ];
 
     return (
-        <Paper sx={{ height: 390, width: '100%', padding: 0, }}>
+        <Paper className={`md:w-full overflow-x-auto md:h-[54vh]`}>
 
         {/* DataGrid Table */}
         <DataGrid

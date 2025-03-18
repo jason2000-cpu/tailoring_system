@@ -34,13 +34,27 @@ function EditProfileForm() {
         try {
             if (preview) {
                 const url = await handleImageUpload(selectedImage)
-                console.log({...data, profile_url: url})
+                // console.log({...data, profile_url: url})
                 data = {...data, profile_url: url}
             }
 
-            console.log("DATA ON UPDATE USER PROFILE:::", data)
+            // console.log("DATA ON UPDATE USER PROFILE:::", data)
 
-            const response = await updateUserProfile({ variables: {...data}})
+            if (data.password !== data.cpassword) {
+                setMessage('Passwords Do Not Match')
+                setOpenAlert(true);
+                setSeverity('error')
+                return;
+            }
+            console.log("PROFILE URL::::", data.profile_url)
+            const response = await updateUserProfile({ variables: {
+                Fname: data.Fname,
+                Sname: data.Sname,
+                email: data.email,
+                phone: data.phone,
+                profile_url : data.profile_url
+                
+            }})
                 
             const { status, message } = response.data.updateUserProfile;
 

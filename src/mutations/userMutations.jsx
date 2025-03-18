@@ -65,8 +65,8 @@ export const FORGOT_PASSWORD_REQUEST_MUTAION = gql`
 `
 
 export const UPDATE_USER_PROFILE_MUTATION = gql`
-        mutation UpdateUserProfile($Fname: String, $Sname: String, $email: String, $phone: String, $password: String, $profileUrl: String) {
-            updateUserProfile(Fname: $Fname, Sname: $Sname, email: $email, phone: $phone, password: $password, profile_url: $profileUrl) {
+        mutation UpdateUserProfile($Fname: String, $Sname: String, $email: String, $phone: String, $password: String, $profile_url: String) {
+            updateUserProfile(Fname: $Fname, Sname: $Sname, email: $email, phone: $phone, password: $password, profile_url: $profile_url) {
             message
             status
             }

@@ -90,7 +90,7 @@ function ClientsPage(){
 
     return (
         <UserLayout>
-                <div className="w-[99%] px-2 md:px-4  flex flex-col justify-center">
+                <div className=" px-2 md:px-4  flex flex-col justify-center">
                     <div className=" space-y-6 md:flex justify-between mb-4">
                         <TableSearchBar 
                             filteredRows={filteredRows} 

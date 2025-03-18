@@ -31,7 +31,7 @@ function SideBar({ sideBarItems }) {
     }
 
     return (
-        <div className="hidden md:flex border  flex-col justify-between border-r-custom-white shadow h-screen w-44 p-4 pt-6">
+        <div className="hidden md:flex   flex-col justify-between border-r-2 border-r-custom-white shadow h-[100vh] w-44 p-4 pt-6">
             <div className="space-y-16">
                 <div className="flex items-center space-x-1">
                     <img className="text-custom-white" src={logo} alt="LOGO" />

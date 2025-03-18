@@ -45,7 +45,7 @@ function AddOrderForm({ setIsAddOpen, refetch, isAddOpen}) {
                     customerId: Number(selectedCustomer.value)
                 }
             }})
-            console.log(response)
+            // console.log(response)
             const { status, message }  = response.data.addOrder;
             if (status === "Success") {
                 reset();
@@ -96,6 +96,7 @@ function AddOrderForm({ setIsAddOpen, refetch, isAddOpen}) {
                     <div className="md:grid grid-cols-2 gap-10 mb-1">
                         <div>
                             <TextField
+                                shrink
                                 label="Collection Date"
                                 type="date"
                                 fullWidth
@@ -110,7 +111,7 @@ function AddOrderForm({ setIsAddOpen, refetch, isAddOpen}) {
                                 <Select
                                     labelId="completion-status"
                                     id="completionStatus"
-                                    {...register("completionStatus", { required: "Role is required" })}
+                                    {...register("completionStatus", { required: "Completion Status is required" })}
                                     defaultValue=""
                                 >
                                 <MenuItem value="Pending">Pending</MenuItem>

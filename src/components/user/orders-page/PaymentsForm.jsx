@@ -15,7 +15,7 @@ function PaymentsForm({ register, errors }) {
                             {...register('payments.totalAmount', { 
                                 required: 'Paid Amount required.',
                                 valueAsNumber: true,
-                                validate: (value) => Number.isInteger(value) || 'Must be a Number'
+                                validate: (value) => value == '' || (!isNaN(value) && Number.isFinite(Number(value))) || 'Must be a valid Number'
                                 })}
                         />
                         {errors.payments?.totalAmount && <p className="text-[12px] text-[#ff0000a1]">{errors.payments.totalAmount.message}</p>}
@@ -26,8 +26,8 @@ function PaymentsForm({ register, errors }) {
                             fullWidth
                             required
                             margin="dense"
-                            {...register('payments.paidAmount', { 
-                                required: 'Paid Amount required.',
+                            {...register('payments.paidAmount', {
+                                required: 'Paid Amount required. Enter 0 if not paid',
                                 valueAsNumber: true,
                                 validate: (value) => Number.isInteger(value) || 'Must be a Number'
                                 })}

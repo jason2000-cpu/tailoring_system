@@ -2,13 +2,13 @@ import { useQuery } from "@apollo/client";
 import  { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { GET_FINANCIAL_SUMMARY_QUERY } from "../../../mutations/financialRecordsMutations";
+import { ScaleLoader } from "react-spinners";
 
 const IncomeExpenseProfitChart = () => {
   const [timeframe, setTimeframe] = useState("daily");
   const [ financialData, setFinancialData ] = useState([]);
 
-
-  const { data, loading, error } = useQuery(GET_FINANCIAL_SUMMARY_QUERY, {
+  const { data, loading } = useQuery(GET_FINANCIAL_SUMMARY_QUERY, {
     variables: { groupBy:timeframe}
   });
 
@@ -66,8 +66,8 @@ const IncomeExpenseProfitChart = () => {
   // const currentData = financialData[timeframe];
   console.log("CURRENT DATA", financialData)
 
-  if (loading) return <div>Loading ....</div>
-  if (error) return <div>Error fetching data: { error.message}</div>
+  // if (loading) return <div>Loading ....</div>
+  // if (error) return <div>Error fetching data: { error.message}</div>
 
   return (
     <div className="p-2 md:p-4">
@@ -84,18 +84,26 @@ const IncomeExpenseProfitChart = () => {
           </button>
         ))}
       </div>
-      <ResponsiveContainer width="100%" height={350}>
-        <BarChart data={financialData[timeframe]} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="name" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey="income" fill="#1C4532" name="Income" />
-          <Bar dataKey="expenses" fill="#ff00006e" name="Expenses" />
-          <Bar dataKey="profit" fill="#718096" name="Profit" />
-        </BarChart>
-      </ResponsiveContainer>
+      {
+        loading ? (
+          <div className="border border-custom-white shadow-md flex justify-center items-center h-[350px]">
+            <ScaleLoader size={20} />
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={financialData[timeframe]} margin={{ top: 0, right: 0, left: 20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="income" fill="#1C4532" name="Income" />
+                <Bar dataKey="expenses" fill="#ff00006e" name="Expenses" />
+                <Bar dataKey="profit" fill="#718096" name="Profit" />
+              </BarChart>
+            </ResponsiveContainer>
+        )
+      }
     </div>
   );
 };

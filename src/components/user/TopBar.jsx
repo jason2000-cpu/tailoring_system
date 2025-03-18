@@ -18,7 +18,7 @@ function TopBar() {
     
     return (
         <div>
-            <div className="flex justify-between items-center w-screen md:w-[87.8vw] px-2 md:px-8 py-1 shadow ">
+            <div className="flex justify-between items-center px-2 md:px-8 py-1 shadow">
                 <div className="flex items-center space-x-6">
                         <HiOutlineMenuAlt3 size={29} className="md:hidden" onClick={()=> setIsDrawerOpen(!isDrawerOpen)} />
                         <span className="text-xl font-rubik">{ currentPath || "Dashboard" }</span>

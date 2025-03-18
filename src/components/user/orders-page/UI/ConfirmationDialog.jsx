@@ -6,12 +6,14 @@ import { ScaleLoadingSpinner } from "../../UI/LoadingSpinner";
 import { GET_BUSSINESS_ORDERS_QUERY, UPDATE_CUSTOMER_ORDER_MUTATION } from "../../../../mutations/ordersMutations";
 import AlertHandler from "../../../AlertHandler";
 import { GET_BUSSINESS_CUSTOMERS_QUERY } from "../../../../mutations/customersResolvers";
+import { GET_LAST_30D_INCOME } from "../../../../mutations/incomeMutations";
 
 
 function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDialogOpen }) {
     const [ message, setMessage ] = useState('')
     const [ openAlert, setOpenAlert ] = useState(false);
     const [ severity, setServerity ] = useState('');
+    const { refetch: refreshIncome }  = useQuery(GET_LAST_30D_INCOME);
     const { refetch: refreshOrders } = useQuery(GET_BUSSINESS_ORDERS_QUERY);
     const { refetch: refreshCustomers } = useQuery(GET_BUSSINESS_CUSTOMERS_QUERY)
     const [ updateOrder, { loading }] = useMutation(UPDATE_CUSTOMER_ORDER_MUTATION);
@@ -27,12 +29,12 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
           }})
           const { status, message } = response.data.updateOrder;
           if(status === "Success") {
-            console.log(status, message)
+            await refreshIncome();
+            await refreshCustomers();
+            await refreshOrders();
             setMessage('Order Marked Complete')
             setServerity('success')
             setOpenAlert(true);
-            await refreshCustomers();
-            await refreshOrders();
           } else {
             setMessage(message)
             setServerity('error')
@@ -49,6 +51,7 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
         }
     
       }
+      const isPaymentFull = payments && payments?.totalAmount !== 0 && payments.totalAmount === payments.paidAmount;
 
     return (
         <Dialog open={confirmDialogOpen} onClose={()=> setconfirmDialogOpen(false)} >
@@ -56,17 +59,17 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
             <DialogContent>
                 {
                     !payments || payments?.totalAmount === 0 ? 
-                    'This order has no payments. Are you sure you want to mark it as complete?' 
+                    'This order has no payments.' 
                     : 
                     payments.totalAmount !== payments.paidAmount ? 
-                    'This Order has pending payments. Are you sure you want to mark it as complete?' 
+                    'This Order has pending payments.' 
                     :
                     'Are you sure you want to mark this order as complete?'
                 }
             </DialogContent>
             <DialogActions>
                 <Button 
-                    sx={{ paddingX: 1, paddingY: 0}} 
+                    sx={{ paddingX: 1, paddingY: 0 }} 
                     onClick={()=> setconfirmDialogOpen(false)} 
                     color="secondary"
                     >
@@ -74,7 +77,7 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
                 </Button>
                 <Button 
                     onClick={handlMarkComplete} 
-                    sx={{ paddingX: 1, paddingY: 0}} 
+                    sx={{ paddingX: 1, paddingY: 0, display: `${!isPaymentFull && 'none'}`}} 
                     variant="outlined" 
                     color="primary"
                     >
