@@ -4,7 +4,7 @@ import { IoIosEye } from "react-icons/io";
 import { IoIosEyeOff } from "react-icons/io";
 import { useForm } from "react-hook-form";
 import { useMutation } from '@apollo/client';
-import AuthAccounts from "./UI/SocialLogin";
+// import AuthAccounts from "./UI/SocialLogin";
 import { LOGIN_MUTATION } from "../../mutations/authMutations";
 import AlertHandler from "../AlertHandler";
 
@@ -102,14 +102,14 @@ function LoginForm() {
           <Link to={"/forgot-password"} className="text-light-green font-semibold underline">Forgot Password?</Link>
         </div>
         
-        <div className="space-y-6">
+        {/* <div className="space-y-6">
           <div className="flex justify-center  items-center space-x-1 md:space-x-2">
             <hr className="w-32 md:w-44 h-[0.5px]  bg-custom-gray"/>
             <div><span>Or</span></div>
             <hr className="w-32 md:w-44  h-[0.5px]  bg-custom-gray"/>
           </div>
           <AuthAccounts />
-        </div>
+        </div> */}
             <AlertHandler openAlert={openAlert} setOpenAlert={setOpenAlert} severity={severity} message={message} />
     </div>
   );

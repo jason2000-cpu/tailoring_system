@@ -63,8 +63,8 @@ const Receipt = React.forwardRef(({ order }, ref) => {
           <p className="text-center text-sm">Thank you for your purchase!</p>
 
           <div className="text-[10px] flex justify-end   space-x-12 mt-10">
-            <p >Designed and Developed By Goymarey </p>
-            <p>&copy; Copywright www.goymarey.com</p>
+            <p >Designed and Developed By Jafric Technologies </p>
+            <p>&copy; Copywright www.jafrictech.com</p>
           </div>
       </div>
     </div>
