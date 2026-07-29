@@ -1,13 +1,13 @@
 import { useContext, useEffect, useState } from "react";
-import { TextField, Avatar, Button } from "@mui/material";
+import { TextField, Button } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { HashLoadingSpinner } from "../UI/LoadingSpinner";
-import { handleImageUpload } from "../../../firebaseStorage/handleImageUpload";
 import AppContext from "../../../contexts/AppContext";
 import PropTypes from "prop-types";
 import { useMutation } from "@apollo/client";
 import { UPDATE_BUSINESS_DETAILS } from "../../../mutations/businessMutations";
 import AlertHandler from "../../AlertHandler";
+import ImageUpload from "./ImageUpload";
 
 
 function EditBusinessDetailsForm({ business}){
@@ -32,11 +32,6 @@ function EditBusinessDetailsForm({ business}){
 
     const onSubmit = async (data) => {
         try {
-            if (preview) {
-                const url = await handleImageUpload(selectedImage)
-                console.log({...data, logo: url})
-                data = {...data, logo: url}
-            }
 
             const response = await updateBusinessDetails({ 
                 variables: {...data, businessId: Number(business.id)}
@@ -58,41 +53,16 @@ function EditBusinessDetailsForm({ business}){
         }
     }
 
-    const handleImageChange = (e) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setSelectedImage(file);
-            setPreview(URL.createObjectURL(file))
-            console.log("IMAGE URL::: ", URL.createObjectURL(file))
-        }
-    }
+
 
     return (
         <div>
-            <div className="flex justify-center mb-6">
-                <div className="flex items-center space-x-4 mt-10 mb-4 md:m-1">
-                    <div className="flex justify-center">
-                        <Avatar src={preview} sx={{ width: 90, height: 90 }} />
-                    </div>
-
-                    <div className="flex justify-center">
-                        <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            id="profile-pic"
-                            onChange={handleImageChange}
-                        />
-                        <label
-                            htmlFor="profile-pic"
-                            className="border border-x-light-green text-light-green font-semibold cursor-pointer px-3 py-1 bg-blue-600 text-white rounded-md"
-                        >
-                            Choose Logo
-                        </label>
-                    </div>
-                </div>
-            </div>
-
+            <ImageUpload 
+                selectedImage={selectedImage}
+                setSelectedImage={setSelectedImage}
+                setPreview={setPreview}
+                preview={preview}
+            />
             <form className="space-y-4 " onSubmit={handleSubmit(onSubmit)}>
                 <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10">
                     <div className="space-y-1  ">

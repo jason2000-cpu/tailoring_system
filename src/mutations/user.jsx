@@ -2,11 +2,11 @@ import { gql } from "@apollo/client";
 
 
 export const FETCH_USER_QUERY = gql`
-    query User {
-        user {
+    query User($userId: String!) {
+        user(userId: $userId) {
             message
-            status
-            user {
+            success
+            data {
                 Fname
                 Sname
                 email
@@ -32,8 +32,8 @@ export const FETCH_ALL_USERS_QUERY = gql`
         query Users {
             users {
             message
-            status
-            users {
+            success
+            data {
                 id
                 Fname
                 Sname
@@ -58,8 +58,8 @@ export const FETCH_ALL_USERS_QUERY = gql`
 export const FORGOT_PASSWORD_REQUEST_MUTAION = gql`
         mutation PasswordResetRequest($email: String!) {
             passwordResetRequest(email: $email) {
-            message
-            status
+                message
+                success
             }
         }
 `
@@ -67,8 +67,8 @@ export const FORGOT_PASSWORD_REQUEST_MUTAION = gql`
 export const UPDATE_USER_PROFILE_MUTATION = gql`
         mutation UpdateUserProfile($Fname: String, $Sname: String, $email: String, $phone: String, $password: String, $profile_url: String) {
             updateUserProfile(Fname: $Fname, Sname: $Sname, email: $email, phone: $phone, password: $password, profile_url: $profile_url) {
-            message
-            status
+                message
+                success
             }
         }
 `
@@ -76,8 +76,8 @@ export const UPDATE_USER_PROFILE_MUTATION = gql`
 export const DELTE_USERS_MUTATION = gql`
         mutation DeleteUser($userIds: [String!]!) {
             deleteUser(userIds: $userIds) {
-            message
-            status
+                message
+                success
             }
         }
 `
@@ -87,7 +87,7 @@ export const CREATE_USER_MUTATION = gql`
         mutation CreateUser($input: CreateUserInput!) {
             createUser(input: $input) {
                 message
-                status
+                success
             }
         }
 `
@@ -96,16 +96,25 @@ export const ADMIN_UPDATE_USER_MUTATION = gql`
         mutation UpdateUser($input: UpdateUserInput!) {
             updateUser(input: $input) {
                 message
-                status
+                success
+            }
+        }
+`
+
+export const UPDATE_PROFILE_PIC = gql`
+        mutation UpdateUserProfilePic($image: Upload!) {
+            updateUserProfilePic(image: $image) {
+                success
+                message
             }
         }
 `
 
 export const TOGGLE_ACTIVATION_MUTATION = gql`
-        mutation ToggleActivation($userId: Int!) {
+        mutation ToggleActivation($userId: String!) {
             toggleActivation(userId: $userId) {
             message
-            status
+            success
             }
         }
 `

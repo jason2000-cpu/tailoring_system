@@ -1,13 +1,15 @@
 import  { useContext, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Avatar, Button, IconButton, InputAdornment, TextField } from "@mui/material";
+import { Button, IconButton, InputAdornment, TextField } from "@mui/material";
 import { IoIosEyeOff, IoIosEye } from "react-icons/io";
-import { handleImageUpload } from "../../../firebaseStorage/handleImageUpload";
 import { useMutation } from "@apollo/client";
 import { UPDATE_USER_PROFILE_MUTATION } from "../../../mutations/userMutations";
 import { HashLoadingSpinner} from "../UI/LoadingSpinner";
 import AppContext from "../../../contexts/AppContext";
 import AlertHandler from "../../AlertHandler";
+import ImageUpload from "./ImageUpload";
+
+
 
 function EditProfileForm() {
     const { user, refetch } = useContext(AppContext)
@@ -32,11 +34,6 @@ function EditProfileForm() {
 
     const onSubmit = async (data) => {
         try {
-            if (preview) {
-                const url = await handleImageUpload(selectedImage)
-                // console.log({...data, profile_url: url})
-                data = {...data, profile_url: url}
-            }
 
             // console.log("DATA ON UPDATE USER PROFILE:::", data)
 
@@ -73,41 +70,15 @@ function EditProfileForm() {
         }
     }
 
-    const handleImageChange = (e) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setSelectedImage(file);
-            setPreview(URL.createObjectURL(file))
-            console.log("IMAGE URL::: ", URL.createObjectURL(file))
-        }
-    }
 
     return (
         <div>
-            <div className="flex justify-center mb-6">
-                <div className="flex items-center space-x-4 mt-10 mb-4 md:m-1">
-                    <div className="flex justify-center">
-                        <Avatar src={preview} sx={{ width: 90, height: 90 }} />
-                    </div>
-
-                    <div className="flex justify-center">
-                        <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            id="profile-pic"
-                            onChange={handleImageChange}
-                        />
-                        <label
-                            htmlFor="profile-pic"
-                            className="border border-x-light-green text-light-green font-semibold cursor-pointer px-3 py-1 bg-blue-600 text-white rounded-md"
-                        >
-                            Choose Image
-                        </label>
-                    </div>
-                </div>
-            </div>
-
+            <ImageUpload 
+                setSelectedImage={setSelectedImage}
+                selectedImage={selectedImage}
+                setPreview={setPreview}
+                preview={preview}
+             />
             <form className="space-y-4 " onSubmit={handleSubmit(onSubmit)}>
                 <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10">
                     <div className="space-y-1  ">

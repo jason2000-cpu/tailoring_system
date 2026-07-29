@@ -34,12 +34,13 @@ function OrdersPage() {
   useEffect(() => {
     if(data) {
       const { businessOrders } = data.getBusinessOrders;
-      // console.log("BUSINESS ORDERS:::::", businessOrders)
+      console.log("BUSINESS ORDERS:::::", businessOrders)
       const orders = businessOrders.filter(order => order.completionStatus !== 'Complete')
+      console.log("INCOMPLETE ORDERS >>>", orders);
       setRows(orders)
 
     }
-    if(error) console.log(error)
+    if(error) console.log("Error getting business orders >>", error)
   }, [data, error])
 
   const handleSearch = (e) => {

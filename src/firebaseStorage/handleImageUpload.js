@@ -1,16 +1,37 @@
-import { v4 } from 'uuid';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { imageDb } from './config'
+import { Upload } from '@aws-sdk/lib-storage';
+// import { extname } from 'path';
+import { v4 as uuidv4 } from 'uuid';
+import { s3 } from './config';
 
-export const handleImageUpload = async (file) => {
-    try {
-      const imageRef = ref(imageDb, `goymarey/${v4()}`);
-      const response = await uploadBytes(imageRef, file);
-      
-      const urlResponse = getDownloadURL(response.ref).then(async (url) => url )
-      return urlResponse;
-      
-    } catch (error) {
-      alert("Error Uploading File", error);
+
+export class StorageService {
+    static async uploadFile(file, id) {
+        try {
+
+          console.log("FILE >>>", file);
+            const { createReadStream, filename, mimetype } = await file;
+
+            const stream = createReadStream();
+            const ext = filename.split(".")[1]
+            const fileId = uuidv4();
+
+            const key = `users/${id}/uploads/${fileId}${ext}`;
+
+            const upload = new Upload({
+                client: s3,
+                params: {
+                    Bucket: "app-storage",
+                    Key: key,
+                    Body: stream,
+                    ContentType: mimetype
+                }
+            })
+
+            await upload.done;
+
+            return key
+        } catch (error) {
+            throw new Error(error.message);
+        }
     }
-  };
+}

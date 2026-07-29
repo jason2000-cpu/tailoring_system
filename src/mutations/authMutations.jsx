@@ -2,20 +2,20 @@ import { gql } from '@apollo/client'
 
 
 export const LOGIN_MUTATION = gql`
-        mutation UserLogin($email: String!, $password: String!) {
-            userLogin(email: $email, password: $password) {
+    mutation UserLogin($input: SignupInput!) {
+        userLogin(input: $input) {
             message
-            status
             role
-            }
+            success
         }
+    }
 `
 
 export const LOGOUT_MUTATION = gql`
-        mutation UserLogout {
-            userLogout {
-                message
-                status
-            }
+    mutation UserLogout {
+        userLogout {
+            message
+            success
         }
+    }
 `
