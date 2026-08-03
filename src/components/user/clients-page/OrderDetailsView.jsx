@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
-import { GET_CLIENT_ORDER_QUERY } from "../../../mutations/ordersMutations";
+import { GET_CLIENT_ORDER_QUERY } from "../../../mutations/orders";
 import PropTypes from "prop-types";
 import { ScaleLoadingSpinner } from "../UI/LoadingSpinner";
 
@@ -8,13 +8,12 @@ import { ScaleLoadingSpinner } from "../UI/LoadingSpinner";
 function OrderDetailsView({ clientId }) {
     const [ orders, setOrders ] = useState([]);
     const { data, error, loading } = useQuery(GET_CLIENT_ORDER_QUERY, {
-        variables: { clientId: Number(clientId) }
+        variables: { clientId: clientId }
     })
 
     useEffect(() => {
         if(data) {
-            const { orders } = data.getOrder
-            console.log("ORDER FETCHED:::", orders)
+            const { data:orders } = data.getOrder
             setOrders(orders);
         }
         if(error) {

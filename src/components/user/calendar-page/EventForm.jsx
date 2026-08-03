@@ -1,13 +1,13 @@
 import { useForm, Controller } from "react-hook-form";
 import { ScaleLoader } from "react-spinners";
 import { Dialog, DialogActions, DialogContent, DialogTitle, TextField, Button } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import PropTypes from "prop-types";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { useMutation } from "@apollo/client";
-import { ADD_USER_EVENT_MUTATION } from "../../../mutations/eventsMutation";
-import AlertHandler from "../../AlertHandler";
+import { ADD_USER_EVENT_MUTATION } from "../../../mutations/events";
+import { useAlert } from "../../../hooks/useAlert";
 
 const override = {
   display: "block",
@@ -25,9 +25,8 @@ function EventForm({
 }) {
   const { handleSubmit, reset, control, setValue, register, formState: { errors } } = useForm();
   const [ addEvent, { loading }] = useMutation(ADD_USER_EVENT_MUTATION);
-  const [ message, setMessage ] = useState('')
-  const [ openAlert, setOpenAlert ] = useState(false);
-  const [ severity, setSeverity ] = useState('')
+
+  const { notify } = useAlert();
 
   useEffect(() => {
     if (selectedEvent) {
@@ -41,29 +40,27 @@ function EventForm({
     if (selectedEvent) {
       onUpdateEvent({ ...selectedEvent, ...data });
     } else {
-      console.log("EVENT DATA:::", data)
       try {
-        const response = await addEvent({ variables: {...data}})
-        const { status, message } = response.data.addEvent;
+        const response = await addEvent({ 
+          variables: {
+            input: {...data}
+          }
+        })
+        const { success, message } = response.data.addEvent;
 
-        if(status === 'Success') {
+        notify(message, success ? 'success' : 'error');
+
+        if(success) {
           await refetch();
-          setMessage(message)
-          setOpenAlert(true);
-          setSeverity('success')
           reset();
           setIsEventDialogOpen(false);
         }
 
-
       }catch(error) {
         console.log(error)
-        setMessage(error.message)
-        setOpenAlert(true);
-        setSeverity('error')
+        notify(error.message, 'error');
       }
     }
-  
   };
 
   const handleDelete = () => {
@@ -74,7 +71,6 @@ function EventForm({
   };
 
   return (
-    <div>
       <Dialog fullWidth={true} maxWidth={"sm"} open={isEventDialogOpen} onClose={() => setIsEventDialogOpen(false)}>
         <DialogTitle>{selectedEvent ? "Update Event" : "Add New Event"}</DialogTitle>
         <DialogContent>
@@ -174,8 +170,6 @@ function EventForm({
           </div>
         )}
       </Dialog>
-      <AlertHandler severity={severity} openAlert={openAlert} setOpenAlert={setOpenAlert} message={message} />
-    </div>
   );
 }
 

@@ -6,7 +6,6 @@ import Paper from '@mui/material/Paper';
 function HistoryTable({ filteredRows, handleSelectionChange }) {
 
   const columns = [
-    { field: 'id', headerName: 'ID', width: 80 },
     {
       field: 'customer',
       headerName: 'Customer',

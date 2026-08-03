@@ -4,8 +4,8 @@ import Swal from 'sweetalert2/dist/sweetalert2.js'
 import 'sweetalert2/src/sweetalert2.scss'
 import { useEffect, useState } from "react";
 import AppContext from "./AppContext";
-import { FETCH_USER_QUERY } from "../mutations/userMutations";
-import { HashLoadingSpinner } from "../components/user/UI/LoadingSpinner";
+import { FETCH_USER_QUERY } from "../../mutations/user";
+import { HashLoadingSpinner } from "../../components/user/UI/LoadingSpinner";
 import { useNavigate } from "react-router";
 
 
@@ -29,7 +29,7 @@ function ContextProvider({ children }) {
         document.documentElement.classList.add(savedTheme);
 
         if (data && data.user) {
-            const { user } = data.user;
+            const { data:user } = data.user;
             if (!user?.accountStatus) {
                 Swal.fire({
                   title: "Account Deactivated",
@@ -49,7 +49,6 @@ function ContextProvider({ children }) {
                 });
               }
 
-            console.log("CONTEXT USER:::", user)
             setUser(user)
             setRole(user?.role)
             setBusiness(user?.business);
@@ -61,7 +60,6 @@ function ContextProvider({ children }) {
             // console.log("USER ROLE::", data.user.user.role)
         } else if(loading){
             setIsLoading(loading)
-            console.log(loading)
         } else if(error) {
             const message = error.networkError?.result?.errors[0].message;
             console.log(error)

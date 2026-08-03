@@ -8,7 +8,7 @@ import {
 } from '@mui/material';
 import { useState } from "react";
 import { useMutation } from "@apollo/client";
-import { CREATE_USER_MUTATION } from "../../mutations/userMutations";
+import { CREATE_USER_MUTATION } from "../../mutations/user";
 import BusinessForm from "./BusinessForm";
 import { ScaleLoadingSpinner } from "../user/UI/LoadingSpinner";
 import AlertHandler from "../AlertHandler";

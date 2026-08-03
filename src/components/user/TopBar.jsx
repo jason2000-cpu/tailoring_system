@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { useLocation } from "react-router";
 import { Avatar } from "@mui/material";
-import AppContext from "../../contexts/AppContext";
+import AppContext from "../../contexts/app/AppContext";
 import { HiOutlineMenuAlt3 } from "react-icons/hi";
 import ProfileImageSkeleton from "./UI/ProfileImageSkeleton";
 import DrawerMenu from "./UI/DrawerMenu"

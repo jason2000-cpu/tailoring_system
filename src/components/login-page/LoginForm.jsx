@@ -5,7 +5,7 @@ import { IoIosEyeOff } from "react-icons/io";
 import { useForm } from "react-hook-form";
 import { useMutation } from '@apollo/client';
 // import AuthAccounts from "./UI/SocialLogin";
-import { LOGIN_MUTATION } from "../../mutations/authMutations";
+import { LOGIN_MUTATION } from "../../mutations/auth";
 import AlertHandler from "../AlertHandler";
 
 
@@ -26,13 +26,14 @@ function LoginForm() {
   const onSubmit = async (data) => {
     try {
       const response = await userLogin({ variables: {
-        email: data.email,
-        password: data.password
+        input: {
+          email: data.email,
+          password: data.password
+        }
       }})
-      const { status, message, role } = response.data.userLogin;
-      console.log(response.data.userLogin)
+      const { success, message, role } = response.data.userLogin;
 
-      if (status === 'Success')  {
+      if (success)  {
         console.log("REDIRECTING TO::", role)
         reset();
         role === 'USER' ? navigate("/dashboard") : navigate("/admin")

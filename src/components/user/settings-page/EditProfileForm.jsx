@@ -3,12 +3,11 @@ import { useForm } from "react-hook-form";
 import { Button, IconButton, InputAdornment, TextField } from "@mui/material";
 import { IoIosEyeOff, IoIosEye } from "react-icons/io";
 import { useMutation } from "@apollo/client";
-import { UPDATE_USER_PROFILE_MUTATION } from "../../../mutations/userMutations";
+import { UPDATE_USER_PROFILE_MUTATION } from "../../../mutations/user";
 import { HashLoadingSpinner} from "../UI/LoadingSpinner";
-import AppContext from "../../../contexts/AppContext";
-import AlertHandler from "../../AlertHandler";
+import AppContext from "../../../contexts/app/AppContext";
 import ImageUpload from "./ImageUpload";
-
+import { useAlert } from "../../../hooks/useAlert";
 
 
 function EditProfileForm() {
@@ -16,9 +15,6 @@ function EditProfileForm() {
     const [ showPasswd, setShowPasswd ] = useState(false)
     const [ selectedImage, setSelectedImage ] = useState(null);
     const [ preview, setPreview ] = useState(user?.profile_url);
-    const [ message, setMessage ] = useState('')
-    const [ openAlert, setOpenAlert ] = useState(false);
-    const [ severity, setSeverity ] = useState('')
     const [ updateUserProfile, { loading }] = useMutation(UPDATE_USER_PROFILE_MUTATION);
     const { 
         handleSubmit,
@@ -27,6 +23,7 @@ function EditProfileForm() {
         reset
      } = useForm({ defaultValues: {...user}});
 
+    const { notify } = useAlert();
     
     useEffect(() => {
         reset(user)
@@ -34,13 +31,8 @@ function EditProfileForm() {
 
     const onSubmit = async (data) => {
         try {
-
-            // console.log("DATA ON UPDATE USER PROFILE:::", data)
-
             if (data.password !== data.cpassword) {
-                setMessage('Passwords Do Not Match')
-                setOpenAlert(true);
-                setSeverity('error')
+                notify("Passwords Do Not Match", "error");
                 return;
             }
             console.log("PROFILE URL::::", data.profile_url)
@@ -48,25 +40,20 @@ function EditProfileForm() {
                 Fname: data.Fname,
                 Sname: data.Sname,
                 email: data.email,
-                phone: data.phone,
-                profile_url : data.profile_url
-                
+                phone: data.phone,                
             }})
                 
-            const { status, message } = response.data.updateUserProfile;
+            const { success, message } = response.data.updateUserProfile;
 
-            if(status === 'Success') {
+            notify(message, success ? "success" : "error");
+
+            if(success) {
                 await refetch();
-                setMessage(message)
-                setSeverity("success");
-                setOpenAlert(true)
             }
 
         } catch (error) {
             console.log(error.message)
-            setMessage(error.message)
-            setOpenAlert(true);
-            setSeverity('error')
+            notify(error.message, "error");
         }
     }
 
@@ -180,8 +167,6 @@ function EditProfileForm() {
                 </div>
             </form>
             <HashLoadingSpinner loading={loading} />
-            <AlertHandler openAlert={openAlert} setOpenAlert={setOpenAlert} severity={severity} message={message} />
-
         </div>
     )
 }

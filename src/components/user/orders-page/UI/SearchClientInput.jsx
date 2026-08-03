@@ -3,7 +3,7 @@ import TextField from '@mui/material/TextField';
 import Stack from '@mui/material/Stack';
 import { useQuery } from '@apollo/client';
 import Autocomplete from '@mui/material/Autocomplete';
-import { GET_BUSSINESS_CUSTOMERS_QUERY } from '../../../../mutations/customersResolvers';
+import { GET_BUSSINESS_CUSTOMERS_QUERY } from '../../../../mutations/customers';
 import PropTypes from 'prop-types';
 
 function SearchClientInput({ register, onValueChange }) {
@@ -12,7 +12,7 @@ function SearchClientInput({ register, onValueChange }) {
 
     useEffect(() => {
         if (data) {
-            const { businessClients } = data.getBusinessClients;
+            const { data:businessClients } = data.getBusinessClients;
 
             const customerOptions = businessClients.map(customer => ({
                 label: `${customer.Fname} ${customer.Sname}`,

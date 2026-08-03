@@ -2,16 +2,18 @@ import { Calendar, momentLocalizer } from "react-big-calendar";
 import moment from "moment";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import PropTypes from "prop-types";
+import { useMemo } from "react";
 
 const localizer = momentLocalizer(moment)
 
 function MyCalendar({ events, handleSelectEvent }) {
-
-    const formattedEvents = events.map(event => ({
-      ...event,
-      start: new Date(event.start),
-      end: new Date(event.end)
-    }))
+    const formattedEvents = useMemo(() => {
+      return events?.map(event => ({
+          ...event,
+          start: new Date(event.start),
+          end: new Date(event.end)
+        }))
+    }, [ events ]);
 
     const eventStyleGetter = (event) => {
       let backgroundColor = "#1C4532";

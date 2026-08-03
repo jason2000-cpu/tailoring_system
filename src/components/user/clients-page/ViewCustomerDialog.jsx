@@ -5,9 +5,9 @@ import OrderDetailsView from "./OrderDetailsView";
 import MeasurementsForm from "./MeasurementsForm";
 import { useForm } from "react-hook-form";
 import { useMutation, useQuery } from "@apollo/client";
-import { ADD_MEASUREMENTS_MUTATION } from "../../../mutations/measurementsMutations";
+import { ADD_MEASUREMENTS_MUTATION } from "../../../mutations/measurements";
 import { ScaleLoadingSpinner } from "../UI/LoadingSpinner";
-import { GET_BUSSINESS_CUSTOMERS_QUERY } from "../../../mutations/customersResolvers";
+import { GET_BUSSINESS_CUSTOMERS_QUERY } from "../../../mutations/customers";
 import AlertHandler from "../../AlertHandler";
 
 function ViewCustomerDialog({ isViewOpen, viewRow, setIsViewOpen }) {

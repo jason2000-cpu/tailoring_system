@@ -1,5 +1,5 @@
 import { Outlet } from "react-router"
-import ContextProvider from "../contexts/ContextProvider"
+import ContextProvider from "../contexts/app/ContextProvider"
 
 function ProtectedLayout() {
     return (

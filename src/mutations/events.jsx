@@ -34,11 +34,11 @@ export const ADD_USER_EVENT_MUTATION = gql`
 `
 
 export const UPDATE_USER_EVENT_MUTATION = gql`
-    mutation UpdateEvent($eventId: String, $input: addClientInput) {
-        updateEvent(eventId: $eventId, input: $input) {
-            message
-            success
-        }
+    mutation UpdateEvent($input: updateEventInput!) {
+    updateEvent(input: $input) {
+        message
+        success
+    }
     }
 `
 

@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 
 function EditDeleteBtns({ selectedRows, handleView, handleDelete, handleEdit, handleAddClient  }) {
     return (
-        <div className=" space-x-3 flex justify-center items-center">
+        <div className="space-x-3 flex justify-center items-center">
             <Button
                 sx={{ fontSize: { xs: 12, sm: 16 }, }}
                 variant="contained"

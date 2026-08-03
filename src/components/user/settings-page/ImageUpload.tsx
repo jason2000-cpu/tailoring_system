@@ -2,9 +2,9 @@ import React, { Dispatch, SetStateAction, useContext, useState } from 'react'
 import { Avatar, Button } from '@mui/material'
 import { CameraAlt } from "@mui/icons-material";
 import { useMutation } from '@apollo/client';
-import { UPDATE_PROFILE_PIC } from '../../../mutations/userMutations';
+import { UPDATE_PROFILE_PIC } from '../../../mutations/user';
 import { StorageService } from '../../../firebaseStorage/handleImageUpload';
-import AppContext from '../../../contexts/AppContext';
+import AppContext from '../../../contexts/app/AppContext';
 
 
 interface Props {
@@ -34,10 +34,10 @@ function ImageUpload({ setSelectedImage, selectedImage, setPreview, preview }: P
         try {
             setUploadLoading(true);
 
-            const imageKey = await StorageService.uploadFile(selectedImage, user.id);
+            // const imageKey = await StorageService.uploadFile(selectedImage, user.id);
 
             const response = await updateUserProfilePic({
-                variables: { image: imageKey }
+                variables: { image: selectedImage }
             });
 
             console.log("PROFILE PIC UPDATE RESPONSE >>>", response);

@@ -6,7 +6,6 @@ import PropTypes from 'prop-types';
 function ClientsTable({ filteredRows, handleSelectionChange}) {
 
   const columns = [
-    { field: 'id',    headerName: 'ID', width: 100 },
     { field: 'Fname', headerName: 'First Name', width: 200 },
     { field: 'Sname', headerName: 'Last Name', width: 200 },
     { 

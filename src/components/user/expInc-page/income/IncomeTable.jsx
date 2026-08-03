@@ -5,7 +5,6 @@ import Paper from '@mui/material/Paper';
 function IncomeTable({ filteredRows, handleSelectionChange}) {
 
     const columns = [
-        { field: 'id', headerName: 'ID', width: 50 },
         {
           field: 'category',
           headerName: 'Category',

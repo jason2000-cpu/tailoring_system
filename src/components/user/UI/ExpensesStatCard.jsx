@@ -3,8 +3,8 @@ import { useQuery } from "@apollo/client";
 import { useContext, useEffect, useState } from "react";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
 import { useNavigate } from "react-router";
-import { GET_LAST_30D_EXPENSES } from "../../../mutations/expensesMutations";
-import AppContext from "../../../contexts/AppContext";
+import { GET_LAST_30D_EXPENSES } from "../../../mutations/expenses";
+import AppContext from "../../../contexts/app/AppContext";
 
 
 function ExpensesStatCard() {

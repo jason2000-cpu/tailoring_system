@@ -2,9 +2,9 @@ import React, { useContext } from "react";
 import PropTypes from "prop-types";
 import { BiLogOutCircle } from "react-icons/bi";
 import { useApolloClient, useMutation } from "@apollo/client";
-import { LOGOUT_MUTATION } from "../../mutations/authMutations";
+import { LOGOUT_MUTATION } from "../../mutations/auth";
 import { NavLink, useNavigate } from "react-router";
-import AppContext from "../../contexts/AppContext";
+import AppContext from "../../contexts/app/AppContext";
 
 
 function SideBar({ sideBarItems }) {

@@ -2,21 +2,18 @@ import { useContext, useEffect, useState } from "react";
 import { TextField, Button } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { HashLoadingSpinner } from "../UI/LoadingSpinner";
-import AppContext from "../../../contexts/AppContext";
+import AppContext from "../../../contexts/app/AppContext";
 import PropTypes from "prop-types";
 import { useMutation } from "@apollo/client";
-import { UPDATE_BUSINESS_DETAILS } from "../../../mutations/businessMutations";
-import AlertHandler from "../../AlertHandler";
+import { UPDATE_BUSINESS_DETAILS } from "../../../mutations/business";
 import ImageUpload from "./ImageUpload";
+import { useAlert } from "../../../hooks/useAlert";
 
 
 function EditBusinessDetailsForm({ business}){
     const { refetch } = useContext(AppContext);
     const [ selectedImage, setSelectedImage ] = useState(null);
     const [ preview, setPreview ] = useState(business?.logo);
-    const [ message, setMessage ] = useState('')
-    const [ openAlert, setOpenAlert ] = useState(false);
-    const [ severity, setSeverity ] = useState('')
     const [ updateBusinessDetails, { loading }] = useMutation(UPDATE_BUSINESS_DETAILS)
     const { 
         handleSubmit,
@@ -25,7 +22,8 @@ function EditBusinessDetailsForm({ business}){
         reset
      } = useForm({ defaultValues: {...business}});
 
-    
+     const { notify } = useAlert();
+
     useEffect(() => {
         reset(business)
     }, [reset, business])
@@ -34,22 +32,23 @@ function EditBusinessDetailsForm({ business}){
         try {
 
             const response = await updateBusinessDetails({ 
-                variables: {...data, businessId: Number(business.id)}
+                variables: {
+                    input: {
+                        ...data, 
+                        businessId: business.id
+                    }
+                }
             })
-            const { status, message } = response.data.updateBusinessDetails;
+            const { success, message } = response.data.updateBusinessDetails;
 
-            if(status === 'Success') {
+            notify(message, success ? "success": "error");
+            if(success) {
                 await refetch();
-                setMessage(message)
-                setSeverity("success");
-                setOpenAlert(true)
             }
 
         } catch (error) {
-            console.log(error.message)
-            setMessage(error.message)
-            setOpenAlert(true);
-            setSeverity('error')
+            console.log(error.message);
+            notify(error.message, "error");
         }
     }
 
@@ -135,7 +134,6 @@ function EditBusinessDetailsForm({ business}){
                 </div>
             </form>
             <HashLoadingSpinner loading={loading} />
-            <AlertHandler openAlert={openAlert} setOpenAlert={setOpenAlert} severity={severity} message={message} />
         </div>
     )
 }

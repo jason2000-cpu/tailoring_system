@@ -7,10 +7,11 @@ import {
     Button,DialogActions,  
     DialogContent
 } from '@mui/material';
-import { ADD_PAYMENT_MUTATION } from "../../../mutations/ordersMutations";
+import { ADD_PAYMENT_MUTATION } from "../../../mutations/payments";
 import { ScaleLoadingSpinner } from "../UI/LoadingSpinner";
-import { GET_BUSINESS_INCOME_QUERY } from "../../../mutations/incomeMutations";
+import { GET_BUSINESS_INCOME_QUERY } from "../../../mutations/income";
 import PaymentsForm from "./PaymentsForm";
+import { useAlert } from "../../../hooks/useAlert";
 
 
 function AddPaymentForm({ isAddPaymentOpen, setIsAddPaymentOpen, addPaymentRow, refetch }){
@@ -25,6 +26,8 @@ function AddPaymentForm({ isAddPaymentOpen, setIsAddPaymentOpen, addPaymentRow, 
         defaultValues: {...addPaymentRow}
     })
 
+    const { notify } = useAlert();
+
     useEffect(()=> {
         reset(addPaymentRow);
     }, [addPaymentRow, reset])
@@ -33,22 +36,24 @@ function AddPaymentForm({ isAddPaymentOpen, setIsAddPaymentOpen, addPaymentRow, 
         const { totalAmount, paidAmount } = data.payments;
         try {
             const response = await addPayment({ variables: {
-                orderId: Number(data.id),
+                orderId: data.id,
                 totalAmount: totalAmount,
                 paidAmount: paidAmount
             }})
             
-            const { status, message } = response.data.addPayment;
-            if(status === 'Success') {
-                if (totalAmount === paidAmount ) await refreshIncome();
-                alert(message);
+            const { success, message } = response.data.addPayment;
+
+            notify(message, success ? 'success' : 'error');
+
+            if (success) {
                 reset();
                 await refetch();
-                setIsAddPaymentOpen(false)
+                totalAmount === paidAmount  && await refreshIncome();
+                setIsAddPaymentOpen(false);
             }
         } catch(error) {
             console.log(error);
-            alert(error.message);
+            notify(error.message, 'error');
         }
     }
     return (

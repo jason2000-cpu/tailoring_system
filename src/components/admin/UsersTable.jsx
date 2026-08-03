@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Paper, Avatar, Button } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { useMutation, useQuery } from "@apollo/client";
-import { FETCH_ALL_USERS_QUERY, TOGGLE_ACTIVATION_MUTATION } from "../../mutations/userMutations";
+import { FETCH_ALL_USERS_QUERY, TOGGLE_ACTIVATION_MUTATION } from "../../mutations/user";
 import { ScaleLoadingSpinner } from "../user/UI/LoadingSpinner";
 import AlertHandler from "../AlertHandler";
 

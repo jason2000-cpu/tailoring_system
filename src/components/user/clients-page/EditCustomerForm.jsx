@@ -3,17 +3,14 @@ import { Dialog, TextField,DialogTitle, Button, DialogActions, DialogContent } f
 import PropTypes from 'prop-types';
 import MeasurementsForm from './MeasurementsForm';
 import { useMutation } from '@apollo/client';
-import { UPDATE_CUSTOMER_MUTATION } from '../../../mutations/customersResolvers';
+import { UPDATE_CUSTOMER_MUTATION } from '../../../mutations/customers';
 import { useForm } from 'react-hook-form';
-import AlertHandler from '../../AlertHandler';
 import { ScaleLoadingSpinner } from '../UI/LoadingSpinner';
+import { useAlert } from '../../../hooks/useAlert';
 
 
 function EditCustomerForm({ isEditOpen, setIsEditOpen, setEditRow, editRow, refetch }) {
     const [ openMeasuremnts, setOpenMeasuremnts ] = useState(false);
-    const [ message, setMessage ] = useState('')
-    const [ openAlert, setOpenAlert ] = useState(false);
-    const [ severity, setServerity ] = useState('')
     const [ updateClient, { loading } ] = useMutation(UPDATE_CUSTOMER_MUTATION)
     const { 
         register,
@@ -21,6 +18,7 @@ function EditCustomerForm({ isEditOpen, setIsEditOpen, setEditRow, editRow, refe
         reset,
         formState: { errors }
     } = useForm({ defaultValues: {...editRow} })
+    const { notify } = useAlert();
     
     useEffect(()=> {
         reset(editRow)
@@ -28,27 +26,28 @@ function EditCustomerForm({ isEditOpen, setIsEditOpen, setEditRow, editRow, refe
     
     const onSubmit = async (data) => {
         try {
-            const response = await updateClient({ variables: { input: {
-                id: data.id,
-                Fname: data.Fname,
-                Sname: data.Sname,
-                email: data.email,
-                phone: data.phone,
-                measurements: {
-                    height: data.measurements.height,
-                    shoulders: data.measurements.shoulders,
-                    hand: data.measurements.hand,
-                    chest: data.measurements.chest,
-                    waist: data.measurements.waist,
-                    hips: data.measurements.hips
+            const response = await updateClient({ variables: {
+                clientId:  data.id,
+                input: {
+                    Fname: data.Fname,
+                    Sname: data.Sname,
+                    email: data.email,
+                    phone: data.phone,
+                    measurements: {
+                        height: data.measurements.height,
+                        shoulders: data.measurements.shoulders,
+                        hand: data.measurements.hand,
+                        chest: data.measurements.chest,
+                        waist: data.measurements.waist,
+                        hips: data.measurements.hips
+                    }
                 }
-            }}})
-            const { status, message } = response.data.updateClient;
-            console.log(status, message);
-            if (status === 'Success') {
-                setMessage(message)
-                setServerity("success");
-                setOpenAlert(true);
+            }})
+
+            const { success, message } = response.data.updateClient;
+            notify(message, success ? "success" : 'error');
+
+            if (success) {
                 setIsEditOpen(false);
                 setEditRow(null);
                 await refetch()
@@ -56,87 +55,84 @@ function EditCustomerForm({ isEditOpen, setIsEditOpen, setEditRow, editRow, refe
 
         } catch(error) {
             console.log(error.message)
-            alert(error.message)
+            notify(error.message, 'error')
         }
     
       };
 
     return (
-        <div>
-            <Dialog open={isEditOpen} onClose={() => setIsEditOpen(false)}>
-                <DialogTitle>Edit User</DialogTitle>
-                <DialogContent>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
-                        <div className="w-full">
-                            <TextField
-                                label="First Name"
-                                fullWidth
-                                required
-                                margin="dense"
-                                {...register('Fname', { required: 'First Name is required.'})}
-                            />
-                            {errors.Fname && <p className="text-[12px] text-[#ff0000a1]">{errors.Fname.message}</p>}
-                        </div>
-                        <div>
-                            <TextField
-                                label="Last Name"
-                                fullWidth
-                                required
-                                margin="dense"
-                                {...register('Sname', { required: 'Last Name is required.'})}
-                            />
-                            {errors.Sname && <p className="text-[12px] text-[#ff0000a1]">{errors.Sname.message}</p>}
-                        </div>
+        <Dialog open={isEditOpen} onClose={() => setIsEditOpen(false)}>
+            <DialogTitle>Edit User</DialogTitle>
+            <DialogContent>
+                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <div className="w-full">
+                        <TextField
+                            label="First Name"
+                            fullWidth
+                            required
+                            margin="dense"
+                            {...register('Fname', { required: 'First Name is required.'})}
+                        />
+                        {errors.Fname && <p className="text-[12px] text-[#ff0000a1]">{errors.Fname.message}</p>}
                     </div>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
-                        <div>
-                            <TextField
-                                label="Email (optional)"
-                                fullWidth
-                                margin="dense"
-                                {...register('email', {
-                                pattern: {
-                                    value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                                    message: 'Please enter a valid email',
-                                },
-                                })}
-                            />
-                            {errors.email && <p className="text-[12px] text-[#ff0000a1]">{errors.email.message}</p>}
-                        </div>
-                        <div>
-                            <TextField
-                                label="Phone"
-                                type='tel'
-                                fullWidth
-                                required
-                                margin="dense"
-                                {...register('phone', { required: 'Customer phone number is required.'})}
-                            />
-                            {errors.phone && <p className="text-[12px] text-[#ff0000a1]">{errors.phone.message}</p>}
+                    <div>
+                        <TextField
+                            label="Last Name"
+                            fullWidth
+                            required
+                            margin="dense"
+                            {...register('Sname', { required: 'Last Name is required.'})}
+                        />
+                        {errors.Sname && <p className="text-[12px] text-[#ff0000a1]">{errors.Sname.message}</p>}
+                    </div>
+                </div>
+                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <div>
+                        <TextField
+                            label="Email (optional)"
+                            fullWidth
+                            margin="dense"
+                            {...register('email', {
+                            pattern: {
+                                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                message: 'Please enter a valid email',
+                            },
+                            })}
+                        />
+                        {errors.email && <p className="text-[12px] text-[#ff0000a1]">{errors.email.message}</p>}
+                    </div>
+                    <div>
+                        <TextField
+                            label="Phone"
+                            type='tel'
+                            fullWidth
+                            required
+                            margin="dense"
+                            {...register('phone', { required: 'Customer phone number is required.'})}
+                        />
+                        {errors.phone && <p className="text-[12px] text-[#ff0000a1]">{errors.phone.message}</p>}
 
-                        </div>
                     </div>
-                    <Button onClick={() => setOpenMeasuremnts(!openMeasuremnts)}>
-                        {
-                            openMeasuremnts ? 'Remove Measurements' : 'Edit Measurements'
-                        }
-                    </Button>
+                </div>
+                <Button onClick={() => setOpenMeasuremnts(!openMeasuremnts)}>
                     {
-                        openMeasuremnts && <MeasurementsForm register={register} errors={errors} />
+                        openMeasuremnts ? 'Remove Measurements' : 'Edit Measurements'
                     }
-                </DialogContent>
-                <DialogActions>
-                <Button onClick={() => setIsEditOpen(false)}>Cancel</Button>
-                <Button onClick={handleSubmit(onSubmit)} variant="contained" color="primary">
-                    Save
                 </Button>
-                </DialogActions>
+                {
+                    openMeasuremnts && <MeasurementsForm register={register} errors={errors} />
+                }
+            </DialogContent>
+            <DialogActions>
+            <Button onClick={() => setIsEditOpen(false)}>Cancel</Button>
+            <Button onClick={handleSubmit(onSubmit)} variant="contained" color="primary">
+                Save
+            </Button>
+            </DialogActions>
 
-                {loading && <ScaleLoadingSpinner loading={loading} /> }
+            {loading && <ScaleLoadingSpinner loading={loading} /> }
 
-            </Dialog>
-            <AlertHandler severity={severity} openAlert={openAlert} setOpenAlert={setOpenAlert} message={message} />
-        </div>
+        </Dialog>
     )
 }
 

@@ -1,22 +1,19 @@
-import { useState } from "react";
 import PropTypes from "prop-types";
 import { useMutation, useQuery } from "@apollo/client";
 import { Dialog, DialogActions, DialogContent, DialogTitle, Button } from "@mui/material";
 import { ScaleLoadingSpinner } from "../../UI/LoadingSpinner";
-import { GET_BUSSINESS_ORDERS_QUERY, UPDATE_CUSTOMER_ORDER_MUTATION } from "../../../../mutations/ordersMutations";
-import AlertHandler from "../../../AlertHandler";
-import { GET_BUSSINESS_CUSTOMERS_QUERY } from "../../../../mutations/customersResolvers";
-import { GET_LAST_30D_INCOME } from "../../../../mutations/incomeMutations";
+import { GET_BUSSINESS_ORDERS_QUERY, UPDATE_CUSTOMER_ORDER_MUTATION } from "../../../../mutations/orders";
+import { GET_BUSSINESS_CUSTOMERS_QUERY } from "../../../../mutations/customers";
+import { GET_LAST_30D_INCOME } from "../../../../mutations/income";
+import { useAlert } from "../../../../hooks/useAlert";
 
 
 function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDialogOpen }) {
-    const [ message, setMessage ] = useState('')
-    const [ openAlert, setOpenAlert ] = useState(false);
-    const [ severity, setServerity ] = useState('');
     const { refetch: refreshIncome }  = useQuery(GET_LAST_30D_INCOME);
     const { refetch: refreshOrders } = useQuery(GET_BUSSINESS_ORDERS_QUERY);
     const { refetch: refreshCustomers } = useQuery(GET_BUSSINESS_CUSTOMERS_QUERY)
     const [ updateOrder, { loading }] = useMutation(UPDATE_CUSTOMER_ORDER_MUTATION);
+    const { notify } = useAlert();
 
     const payments = rowToMarkComplete?.payments;
 
@@ -25,27 +22,20 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
         
         try {
           const response = await updateOrder({ variables: {
-            input: { orderId: Number(rowToMarkComplete.id), completionStatus: 'Complete'}
+            input: { orderId: rowToMarkComplete.id, completionStatus: 'Complete'}
           }})
-          const { status, message } = response.data.updateOrder;
-          if(status === "Success") {
+          const { success, message } = response.data.updateOrder;
+
+          notify(message, success ? 'success' : 'error');
+          if (success) {
             await refreshIncome();
             await refreshCustomers();
             await refreshOrders();
-            setMessage('Order Marked Complete')
-            setServerity('success')
-            setOpenAlert(true);
-          } else {
-            setMessage(message)
-            setServerity('error')
-            setOpenAlert(true);
           }
           
         } catch(error) {
           console.log(error.message);
-          setMessage(error.message)
-          setServerity('error')
-          setOpenAlert(true)
+          notify(error.message, 'error');
         } finally {
             setconfirmDialogOpen(false)
         }
@@ -88,13 +78,6 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
                 loading && <ScaleLoadingSpinner loading={loading} />
             }
 
-            <AlertHandler 
-                severity={severity} 
-                openAlert={openAlert} 
-                setOpenAlert={setOpenAlert} 
-                message={message} 
-
-                />
         </Dialog>
     )
 }

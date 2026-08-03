@@ -13,27 +13,30 @@ import SettingsPage from './pages/SettingsPage'
 import AdminDashboard from './pages/AdminDashboard'
 import ProtectedLayout from './pages/IndexPage'
 import OrdersHistoryPage from './pages/OrdersHistoryPage'
+import { AlertProvider } from './contexts/alert/AlertProvider'
 
 function App() {
 
   return (
     <BrowserRouter>
       <ApolloProvider client={apolloClient}>
-              <Routes>
-                <Route path="/" element={<LoginPage />} />
-                <Route path="/forgot-password" element={<FogortPasswordPage />} />
-                <Route path="/password-reset" element={<ResetPasswordPage />} />
-                <Route element={<ProtectedLayout />}>
-                    <Route path="/dashboard" element={<DashboardPage />} />
-                    <Route path="/customers" element={<ClientsPage /> } />
-                    <Route path="/orders" element={<OrdersPage /> } />
-                    <Route path="/exp-inc" element={<ExpIncPage />} />
-                    <Route path="/history" element={<OrdersHistoryPage />} />
-                    <Route path="/calendar"  element={<CalendarPage />} />
-                    <Route path="/settings"  element={<SettingsPage />} />
-                    <Route path="/admin" element={<AdminDashboard />} />
-                </Route>
-              </Routes>
+        <AlertProvider>
+            <Routes>
+              <Route path="/" element={<LoginPage />} />
+              <Route path="/forgot-password" element={<FogortPasswordPage />} />
+              <Route path="/password-reset" element={<ResetPasswordPage />} />
+              <Route element={<ProtectedLayout />}>
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/customers" element={<ClientsPage /> } />
+                  <Route path="/orders" element={<OrdersPage /> } />
+                  <Route path="/exp-inc" element={<ExpIncPage />} />
+                  <Route path="/history" element={<OrdersHistoryPage />} />
+                  <Route path="/calendar"  element={<CalendarPage />} />
+                  <Route path="/settings"  element={<SettingsPage />} />
+                  <Route path="/admin" element={<AdminDashboard />} />
+              </Route>
+            </Routes>
+        </AlertProvider>
       </ApolloProvider>
     </BrowserRouter>
   )

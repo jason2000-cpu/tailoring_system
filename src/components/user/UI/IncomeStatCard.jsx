@@ -3,8 +3,8 @@ import { useQuery } from "@apollo/client";
 import { useContext, useEffect, useState } from "react";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
 import { useNavigate } from "react-router";
-import { GET_LAST_30D_INCOME } from "../../../mutations/incomeMutations";
-import AppContext from "../../../contexts/AppContext";
+import { GET_LAST_30D_INCOME } from "../../../mutations/income";
+import AppContext from "../../../contexts/app/AppContext";
 
 
 function IncomeStatCard() {
@@ -14,9 +14,9 @@ function IncomeStatCard() {
   const { currency } = useContext(AppContext);
 
 
+
   useEffect(() => {
     if(data) {
-    //   console.log(data.getLast30DaysIncome)
       const { total } = data.getLast30DaysIncome;
       setVal(total)
 

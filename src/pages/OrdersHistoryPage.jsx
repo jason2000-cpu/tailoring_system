@@ -1,49 +1,51 @@
 import { useQuery, useMutation } from "@apollo/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import TableSearchBar from "../components/user/clients-page/UI/TableSearchBar";
 import TableSkeleton from "../components/user/UI/TableSkeleton";
 import UserLayout from "../components/user/userLayout";
-import { GET_BUSSINESS_ORDERS_QUERY, DELETE_CUSTOMER_ORDER_MUTATION, } from "../mutations/ordersMutations";
-import AlertHandler from "../components/AlertHandler";
+import { GET_BUSSINESS_ORDERS_QUERY, DELETE_CUSTOMER_ORDER_MUTATION, } from "../mutations/orders";
 import { ScaleLoadingSpinner } from "../components/user/UI/LoadingSpinner";
 import DeleteBtn from "../components/user/history-page/UI/DeleteBtn";
 import HistoryTable from "../components/user/history-page/HistoryTable";
+import { useAlert } from "../hooks/useAlert";
 
 function OrdersHistoryPage() {
   const [rows, setRows] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRows, setSelectedRows] = useState([]);
-  const [ message, setMessage ] = useState('')
-  const [ openAlert, setOpenAlert ] = useState(false);
-  const [ severity, setServerity ] = useState('')
 
   const { data, loading, error, refetch } = useQuery(GET_BUSSINESS_ORDERS_QUERY);
   const [ deleteOrder, { loading: deleteLoading} ] = useMutation(DELETE_CUSTOMER_ORDER_MUTATION);
 
+  const { notify } = useAlert();
 
   useEffect(() => {
     if(data) {
-      const { businessOrders } = data.getBusinessOrders;
-      // console.log("BUSINESS ORDERS:::::", businessOrders)
+      const { data:businessOrders } = data.getBusinessOrders;
       const orders = businessOrders.filter(order => order.completionStatus === 'Complete')
       setRows(orders)
-
     }
-    if(error) console.log(error)
-  }, [data, error])
+
+    if (error) notify(error, 'error');
+
+  }, [data, error, notify])
 
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
   };
 
-  const filteredRows = rows?.filter(
-    (row) =>
-      row.client.Fname.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.client.Sname.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.client.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.client.phone.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.item.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredRows = useMemo(() => {
+    const term = searchTerm.toLowerCase();
+    return rows?.filter(
+        (row) =>
+          row.client.Fname.toLowerCase().includes(term) ||
+          row.client.Sname.toLowerCase().includes(term) ||
+          row.client.email.toLowerCase().includes(term) ||
+          row.client.phone.toLowerCase().includes(term) ||
+          row.item.toLowerCase().includes(term)
+      );
+  }, [ searchTerm, rows ])
+
 
   const handleSelectionChange = (ids) => {
     setSelectedRows(ids);
@@ -52,20 +54,19 @@ function OrdersHistoryPage() {
   const handleDelete = async () => {
     try {
       const response = await deleteOrder({ variables: { orderIds: selectedRows }})
-      const { status, message } = response.data.deleteOrder;
-      console.log(status, message)
-      setMessage(message)
-      setServerity('success')
-      setOpenAlert(true)
-      setSelectedRows([]);
-      await refetch();
+      const { success, message } = response.data.deleteOrder;
+      
+      notify(message, success ? 'success': 'error');
+      if (success) {
+        setSelectedRows([]);
+        await refetch();
+      }
     } catch (error) {
       console.log(error);
-      alert(error.message)
+      notify(error.message, 'error');
     }
     
   };
-  
 
 
     return (
@@ -97,14 +98,6 @@ function OrdersHistoryPage() {
                     
                     }
                 </div>
-
-                <AlertHandler 
-                severity={severity} 
-                openAlert={openAlert} 
-                setOpenAlert={setOpenAlert} 
-                message={message} 
-
-                />
                 
                 {
                 deleteLoading && <ScaleLoadingSpinner loading={deleteLoading} />

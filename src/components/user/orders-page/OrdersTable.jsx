@@ -25,7 +25,6 @@ function OrdersTable({ filteredRows, handleSelectionChange, handleAddPayment }) 
   }
 
   const columns = [
-    { field: 'id', headerName: 'ID', width: 50 },
     {
       field: 'customer',
       headerName: 'Customer',

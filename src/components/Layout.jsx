@@ -4,7 +4,7 @@ import theme from "../MUI/Theme"
 import SideBar from './user/SideBar'
 import TopBar from './user/TopBar'
 import { useContext } from "react";
-import AppContext from "../contexts/AppContext";
+import AppContext from "../contexts/app/AppContext";
 import { HashLoadingSpinner } from "./user/UI/LoadingSpinner";
 import { adminSideBarItems, userSideBarItems } from "../utils/sideBarItems";
 

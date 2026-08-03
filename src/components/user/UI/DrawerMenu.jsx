@@ -13,8 +13,8 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import { BiLogOutCircle } from 'react-icons/bi';
 import { userSideBarItems, adminSideBarItems } from '../../../utils/sideBarItems';
-import AppContext from '../../../contexts/AppContext';
-import { LOGOUT_MUTATION } from '../../../mutations/authMutations';
+import AppContext from '../../../contexts/app/AppContext';
+import { LOGOUT_MUTATION } from '../../../mutations/auth';
 
 
 function DrawerMenu({ open, setOpen}) {

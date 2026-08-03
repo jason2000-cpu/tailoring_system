@@ -2,7 +2,7 @@ import { Avatar } from "@mui/material";
 import EditProfileForm from "./EditProfileForm";
 import { useContext } from "react";
 import ProfileSkeleton from "./UI/ProfileSkeleton";
-import AppContext from "../../../contexts/AppContext";
+import AppContext from "../../../contexts/app/AppContext";
 
 
 function ProfileSettings(){

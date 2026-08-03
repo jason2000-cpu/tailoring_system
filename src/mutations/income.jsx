@@ -22,6 +22,7 @@ export const GET_LAST_30D_INCOME = gql`
         getLast30DaysIncome {
             message
             success
+            total
         }
     }
 `

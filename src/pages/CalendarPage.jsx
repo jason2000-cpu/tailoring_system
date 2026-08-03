@@ -2,29 +2,29 @@ import { useEffect, useState } from "react";
 import MyCalendar from "../components/user/calendar-page/MyCalendar";
 import EventForm from "../components/user/calendar-page/EventForm";
 import { useMutation, useQuery } from "@apollo/client";
-import { GET_USER_EVENTS_QUERY, UPDATE_USER_EVENT_MUTATION,DELETE_USER_EVENT_MUTATION } from "../mutations/eventsMutation";
+import { GET_USER_EVENTS_QUERY, UPDATE_USER_EVENT_MUTATION,DELETE_USER_EVENT_MUTATION } from "../mutations/events";
 import Layout from "../components/Layout";
-import AlertHandler from "../components/AlertHandler";
+import { useAlert } from "../hooks/useAlert";
 
 
 const CalendarPage = () => {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [isEventDialogOpen, setIsEventDialogOpen] = useState(false);
-  const { data, refetch } = useQuery(GET_USER_EVENTS_QUERY)
+  const { data, error, refetch } = useQuery(GET_USER_EVENTS_QUERY)
   const [ updateEvent ] = useMutation(UPDATE_USER_EVENT_MUTATION);
   const [ deleteEvent ] = useMutation(DELETE_USER_EVENT_MUTATION)
-  const [ message, setMessage ] = useState('')
-  const [ openAlert, setOpenAlert ] = useState(false);
-  const [ severity, setSeverity ] = useState('')
 
+  const { notify } = useAlert();
 
   useEffect(()=>{
     if(data) {
-      console.log(data.getAllUserEvents.events)
-      setEvents(data.getAllUserEvents.events)
+      const { data:userEvents } = data.getAllUserEvents
+      setEvents(userEvents)
     }
-  }, [data])
+
+    if (error) notify(error, "error");
+  }, [data, error, notify ])
 
   const handleSelectEvent = (event) => {
     setIsEventDialogOpen(true)
@@ -35,46 +35,39 @@ const CalendarPage = () => {
     console.log("Event to Update::",data)
     try {
       const response = await updateEvent({ variables: {
-        eventId: Number(data.id),
-        description: data.description,
-        start: data.start,
-        end: data.end
+        input: {
+          eventId: data.id,
+          description: data.description,
+          start: data.start,
+          end: data.end
+        }
       }})
 
-      const { status, message } = response.data.updateEvent;
+      const { success, message } = response.data.updateEvent;
 
-      if (status === 'Success') {
-        await refetch(); 
-        setMessage(message)
-        setOpenAlert(true);
-        setSeverity('success')
+      notify(message, success ? 'success': 'error');
+      if (success) {
+        await refetch();
+        setIsEventDialogOpen(false);
       }
     
     }catch(error) {
-      setMessage(error.message)
-      setOpenAlert(true);
-      setSeverity('error')
+      notify(error.message, 'error');
     }
   };
 
   const handleDeleteEvent = async (eventId) => {
     try {
-      const response =  await deleteEvent({ variables: { eventId: Number(eventId) }})
-      const { status, message } = response.data.deleteEvent;
-      
-      if (status === 'Success') {
-        await refetch(); 
-        setMessage(message)
-        setOpenAlert(true);
-        setSeverity('success')
-      }
+      const response =  await deleteEvent({ variables: { eventId: eventId }})
+      const { success, message } = response.data.deleteEvent;
 
+      notify(message, success ? 'success': 'error');
+      
+      if (success) await refetch(); 
 
     } catch(error) {
       console.log(error)
-      setMessage(error.message)
-      setOpenAlert(true);
-      setSeverity('error')
+      notify(error.message, 'error');
     }
   };
 
@@ -100,8 +93,6 @@ const CalendarPage = () => {
           />
 
           <MyCalendar events={events} handleSelectEvent={handleSelectEvent} />
-          <AlertHandler openAlert={openAlert} setOpenAlert={setOpenAlert} severity={severity} message={message} />
-
         </div>
     </Layout>
   );

@@ -1,15 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import TableSearchBar from "../../clients-page/UI/TableSearchBar"
 import TableSkeleton from "../UI/TableSkeleton";
 import DeleteAddEditBtns from "./UI/DeleteAddEditBtns";
 import { useQuery, useMutation } from "@apollo/client";
-import { DELETE_BUSINESS_EXPENSE_MUTATION, GET_BUSINESS_EXPENSES_QUERY, GET_LAST_30D_EXPENSES } from "../../../../mutations/expensesMutations";
+import { DELETE_BUSINESS_EXPENSE_MUTATION, GET_BUSINESS_EXPENSES_QUERY, GET_LAST_30D_EXPENSES } from "../../../../mutations/expenses";
 import ExpensesTable from "./ExpensesTable";
 import AddExpensesForm from "./AddExpensesForm";
 import EditExpenseForm from "./EditExpenseForm";
-import AlertHandler from "../../../AlertHandler";
 import DeleteConfirmDialog from "../UI/DeleteConfirmDialog";
 import { ScaleLoadingSpinner } from "../../UI/LoadingSpinner";
+import { useAlert } from "../../../../hooks/useAlert";
 
 function Expenses() {
   const [rows, setRows] = useState([]);
@@ -18,19 +18,17 @@ function Expenses() {
   const [ isEditOpen, setIsEditOpen ] = useState(false)
   const [ editRow, setEditRow ] = useState({});
   const [selectedRows, setSelectedRows] = useState([]);
-  const [ message, setMessage ] = useState('')
-  const [ openAlert, setOpenAlert ] = useState(false);
-  const [ severity, setSeverity ] = useState('');
   const [ confirmDialogOpen, setconfirmDialogOpen ] = useState(false);
 
   const { refetch: refreshExpensesStat } = useQuery(GET_LAST_30D_EXPENSES);
   const { data, loading, error, refetch } = useQuery(GET_BUSINESS_EXPENSES_QUERY);
   const [ deleteExpense, { loading: deleteLoading } ] = useMutation(DELETE_BUSINESS_EXPENSE_MUTATION);
 
+  const { notify } = useAlert();
 
   useEffect(() => {
     if(data) {
-      const { businessExpenses } = data.getBusinessExpenses;
+      const { data:businessExpenses } = data.getBusinessExpenses;
       setRows(businessExpenses)
     }
     if(error) console.log(error)
@@ -40,11 +38,13 @@ function Expenses() {
     setSearchTerm(e.target.value);
   };
 
-  const filteredRows = rows.filter(
-    (row) =>
-      row.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.description.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredRows = useMemo(() => {
+    const term = searchTerm.toLowerCase();
+    return rows.filter((row) => 
+        row.category.toLowerCase().includes(term) ||
+        row.description.toLowerCase().includes(term)        
+    )
+  }, [ rows, searchTerm ])
 
   const handleSelectionChange = (ids) => {
     setSelectedRows(ids);
@@ -54,11 +54,11 @@ function Expenses() {
     setconfirmDialogOpen(false);
     try {
       const response = await deleteExpense({ variables: { expenseIds: selectedRows }})
-      const { status, message } = response.data.deleteExpense;
-      if(status === 'Success') {
-        setMessage(message)
-        setOpenAlert(true);
-        setSeverity('success');
+      const { success, message } = response.data.deleteExpense;
+
+      notify(message, success ? 'success' : 'error');
+
+      if(success) {
         setSelectedRows([]);
         await refreshExpensesStat() 
         await refetch();
@@ -66,9 +66,7 @@ function Expenses() {
 
     } catch (error) {
       console.log(error);
-      setMessage(error.message)
-      setOpenAlert(true);
-      setSeverity('error')
+      notify(error.message, 'error')
     }
     
   };
@@ -136,13 +134,6 @@ function Expenses() {
               setconfirmDialogOpen={setconfirmDialogOpen}
             />
 
-            <AlertHandler 
-                severity={severity} 
-                openAlert={openAlert} 
-                setOpenAlert={setOpenAlert} 
-                message={message} 
-
-              />
              { deleteLoading &&  <ScaleLoadingSpinner loading={deleteLoading} /> }
 
         </div>

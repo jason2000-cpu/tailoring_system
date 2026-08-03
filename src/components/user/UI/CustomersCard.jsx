@@ -2,7 +2,7 @@ import { useQuery } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
 import { useNavigate } from "react-router";
-import { GET_BUSSINESS_CUSTOMERS_QUERY } from "../../../mutations/customersResolvers";
+import { GET_BUSSINESS_CUSTOMERS_QUERY } from "../../../mutations/customers";
 
 
 function CustomersCard() {
@@ -13,10 +13,8 @@ function CustomersCard() {
 
   useEffect(() => {
     if(data) {
-      // console.log(data)
-      const { businessClients } = data.getBusinessClients;
+      const { data:businessClients } = data.getBusinessClients;
       setVal(businessClients?.length)
-
     }
     if(error) console.log(error)
   }, [data, error])

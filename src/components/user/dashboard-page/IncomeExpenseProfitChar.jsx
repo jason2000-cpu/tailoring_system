@@ -1,15 +1,15 @@
 import { useQuery } from "@apollo/client";
 import  { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { GET_FINANCIAL_SUMMARY_QUERY } from "../../../mutations/financialRecordsMutations";
+import { GET_FINANCIAL_SUMMARY_QUERY } from "../../../mutations/financialRecords";
 import { ScaleLoader } from "react-spinners";
 
 const IncomeExpenseProfitChart = () => {
-  const [timeframe, setTimeframe] = useState("daily");
+  const [timeframe, setTimeframe] = useState("DAILY");
   const [ financialData, setFinancialData ] = useState([]);
 
-  const { data, loading } = useQuery(GET_FINANCIAL_SUMMARY_QUERY, {
-    variables: { groupBy:timeframe}
+  const { data, loading, error } = useQuery(GET_FINANCIAL_SUMMARY_QUERY, {
+    variables: { input: { groupBy: timeframe }}
   });
 
   const formatData = (financialSummary) => {
@@ -56,23 +56,18 @@ const IncomeExpenseProfitChart = () => {
 
   useEffect(()=> {
     if(data && data.financialSummary) {
-      console.log("FINANCIAL SUMMARY FETCHED::", data.financialSummary)
-      const formattedData = formatData(data.financialSummary);
-      console.log("FORMATED FINANANCIAL SUMMARY:::", formattedData)
+      const formattedData = formatData(data.financialSummary.data);
       setFinancialData(formattedData)
     }
   }, [data])
 
   // const currentData = financialData[timeframe];
-  console.log("CURRENT DATA", financialData)
-
-  // if (loading) return <div>Loading ....</div>
-  // if (error) return <div>Error fetching data: { error.message}</div>
+  // console.log("CURRENT DATA", financialData)
 
   return (
     <div className="p-2 md:p-4">
       <div className="flex justify-end space-x-4 mb-4">
-        {["daily", "monthly", "yearly"].map((tf) => (
+        {["DAILY", "MONTHLY", "YEARLY"].map((tf) => (
           <button
             key={tf}
             onClick={() => setTimeframe(tf)}
@@ -84,14 +79,19 @@ const IncomeExpenseProfitChart = () => {
           </button>
         ))}
       </div>
+
       {
         loading ? (
           <div className="border border-custom-white shadow-md flex justify-center items-center h-[350px]">
             <ScaleLoader size={20} />
           </div>
+        ) : error ? (
+          <div className="border border-custom-white shadow-md flex justify-center items-center h-[350px]">
+            <span>{ error }</span>
+          </div>
         ) : (
           <ResponsiveContainer width="100%" height={350}>
-              <BarChart data={financialData[timeframe]} margin={{ top: 0, right: 0, left: 20, bottom: 0 }}>
+              <BarChart data={financialData[timeframe.toLowerCase()]} margin={{ top: 0, right: 0, left: 20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis />

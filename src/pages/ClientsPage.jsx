@@ -1,4 +1,4 @@
-import {  useEffect, useState } from "react";
+import {  useEffect, useMemo, useState } from "react";
 import UserLayout from "../components/user/userLayout";
 import ClientsTable from "../components/user/clients-page/ClientsTable";
 import EditCustomerForm from "../components/user/clients-page/EditCustomerForm";
@@ -6,10 +6,10 @@ import TableSearchBar from "../components/user/clients-page/UI/TableSearchBar";
 import EditDeleteBtns from "../components/user/clients-page/UI/EditDeleteBtns";
 import AddCustomerForm from "../components/user/clients-page/AddCustomerForm";
 import { useMutation, useQuery } from "@apollo/client";
-import { DELETE_CUSTOMER_MUTATION, GET_BUSSINESS_CUSTOMERS_QUERY } from "../mutations/customersResolvers";
+import { DELETE_CUSTOMER_MUTATION, GET_BUSSINESS_CUSTOMERS_QUERY } from "../mutations/customers";
 import TableSkeleton from "../components/user/UI/TableSkeleton";
-import AlertHandler from "../components/AlertHandler";
 import ViewCustomerDialog from "../components/user/clients-page/ViewCustomerDialog";
+import { useAlert } from "../hooks/useAlert";
 
 
 function ClientsPage(){
@@ -17,9 +17,6 @@ function ClientsPage(){
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRows, setSelectedRows] = useState([]);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [ message, setMessage ] = useState('')
-  const [ openAlert, setOpenAlert ] = useState(false);
-  const [ severity, setServerity ] = useState('')
   const [editRow, setEditRow] = useState(null);
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [ viewRow, setViewRow ] = useState(null);
@@ -28,10 +25,11 @@ function ClientsPage(){
   const { data, loading, error, refetch } = useQuery(GET_BUSSINESS_CUSTOMERS_QUERY);
   const [ deleteClient ] = useMutation(DELETE_CUSTOMER_MUTATION);
 
+  const { notify } = useAlert();
 
   useEffect(() => {
     if(data) {
-      const { businessClients } = data.getBusinessClients;
+      const { data:businessClients } = data.getBusinessClients;
       setRows(businessClients)
 
     }
@@ -42,31 +40,34 @@ function ClientsPage(){
     setSearchTerm(e.target.value);
   };
 
-  const filteredRows = rows?.filter(
-    (row) =>
-      row.Fname.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.Sname.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.email.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredRows = useMemo(() => {
+    const term = searchTerm.toLowerCase();
+    
+    return rows.filter(row => 
+      (row.Fname ?? "").toLowerCase().includes(term) ||
+      (row.Sname ?? "").toLowerCase().includes(term) ||
+      (row.email ?? "").toLowerCase().includes(term)
+    )
+  }, [ rows, searchTerm ])
 
   const handleSelectionChange = (ids) => {
     setSelectedRows(ids);
   };
 
   const handleDelete = async () => {
-    console.log("SELECTED ROWS ON DELETE", selectedRows)
     try {
       const response = await deleteClient({ variables: { clientIds: selectedRows }})
-      const { status, message } = response.data.deleteClient;
-      console.log(status, message)
-      setMessage(message)
-      setServerity('success')
-      setOpenAlert(true)
-      setSelectedRows([]);
-      await refetch();
+      const { success, message } = response.data.deleteClient;
+
+      notify(message, success ? 'success' : 'error');
+      if (success) {
+        setSelectedRows([]);
+        await refetch();
+      }
+
     } catch (error) {
       console.log(error);
-      alert(error.message)
+      notify(error.message, 'error');
     }
     
   };
@@ -91,7 +92,7 @@ function ClientsPage(){
     return (
         <UserLayout>
                 <div className=" px-2 md:px-4  flex flex-col justify-center">
-                    <div className=" space-y-6 md:flex justify-between mb-4">
+                    <div className="space-y-6 md:space-y-0 md:flex items-center justify-between px-5 mb-4">
                         <TableSearchBar 
                             filteredRows={filteredRows} 
                             searchTerm={searchTerm} 
@@ -143,14 +144,6 @@ function ClientsPage(){
                         viewRow={viewRow}
                         setIsViewOpen={setIsViewOpen}
                     />
-
-                    <AlertHandler 
-                      severity={severity} 
-                      openAlert={openAlert} 
-                      setOpenAlert={setOpenAlert} 
-                      message={message} 
-
-                      />
                 </div>
         </UserLayout>
     )

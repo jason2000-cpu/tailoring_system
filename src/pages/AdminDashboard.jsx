@@ -3,7 +3,7 @@ import AdminLayout from "../components/admin/AdminLayout";
 import StatsCards from "../components/admin/StatsCards";
 import UsersTable from "../components/admin/UsersTable";
 import { useMutation, useQuery } from "@apollo/client";
-import { FETCH_ALL_USERS_QUERY, DELTE_USERS_MUTATION } from "../mutations/userMutations";
+import { FETCH_ALL_USERS_QUERY, DELTE_USERS_MUTATION } from "../mutations/user";
 import AddEditDeleteBtns from "../components/admin/UI/AddEditDeleteBtns";
 import TableSearchBar from "../components/user/clients-page/UI/TableSearchBar";
 import AddUserForm from "../components/admin/AddUserForm";

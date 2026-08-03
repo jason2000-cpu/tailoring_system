@@ -9,17 +9,14 @@ import {
 import { useState } from "react";
 import PaymentsForm from "./PaymentsForm";
 import { useMutation } from "@apollo/client";
-import { UPDATE_CUSTOMER_ORDER_MUTATION } from "../../../mutations/ordersMutations";
+import { UPDATE_CUSTOMER_ORDER_MUTATION } from "../../../mutations/orders";
 import SearchClientInput from "./UI/SearchClientInput";
-import AlertHandler from "../../AlertHandler";
 import { ScaleLoadingSpinner } from "../UI/LoadingSpinner";
+import { useAlert } from "../../../hooks/useAlert";
 
 
 function EditOrderForm({ setIsEditOpen, refetch, editRow, isEditOpen}) {
     const [ openPayments, setOpenPayments ] = useState(false);
-    const [ message, setMessage ] = useState('')
-    const [ openAlert, setOpenAlert ] = useState(false);
-    const [ severity, setServerity ] = useState('')
     const [selectedCustomer, setSelectedCustomer ] = useState({ 
         label: `${editRow?.client.Fname} ${editRow?.client.Sname}`,
         value: editRow?.clientId
@@ -35,6 +32,8 @@ function EditOrderForm({ setIsEditOpen, refetch, editRow, isEditOpen}) {
         collectionDate: editRow?.collectionDate.split("T")[0], 
         customerId: editRow?.clientId
     } })
+
+    const { notify } = useAlert();
     
     useEffect(()=> {
         reset(editRow)
@@ -59,98 +58,89 @@ function EditOrderForm({ setIsEditOpen, refetch, editRow, isEditOpen}) {
                     }
                 }
             }})
-            console.log(response)
-            const { status, message }  = response.data.addOrder;
-            if (status === "Success") {
+            const { success, message }  = response.data.addOrder;
+
+            notify(message, success ? 'success' : 'error');
+
+            if (success) {
                 reset();
-                setMessage(message)
-                setServerity("success");
-                setOpenAlert(true)
-                await refetch();
+                await refetch()
                 setIsEditOpen(false)
-            } else {
-                setMessage(message);
-                setServerity("error")
             }
 
-            // alert(message)
         } catch (error) {
-            console.log(error.message)
-            alert(error.message)
+            notify(error.message, 'error');
         }
       }
 
     return (
-        <div>
-            <Dialog fullWidth={true} maxWidth={"sm"} open={isEditOpen} onClose={() => setIsEditOpen(false)}>
-                <DialogTitle>Edit Customer Order</DialogTitle>
-                <DialogContent>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
-                        <SearchClientInput  
-                            register={register}
-                            onValueChange={(client)=> setSelectedCustomer(client)}
-                            />
-                        <div>
-                            <TextField
-                                label="Item Name"
-                                fullWidth
-                                required
-                                margin="dense"
-                                {...register('item', { required: 'Item name is required.'})}
-                            />
-                            {errors.item && <p className="text-[12px] text-[#ff0000a1]">{errors.item.message}</p>}
-                        </div>
+        <Dialog fullWidth={true} maxWidth={"sm"} open={isEditOpen} onClose={() => setIsEditOpen(false)}>
+            <DialogTitle>Edit Customer Order</DialogTitle>
+            <DialogContent>
+                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <SearchClientInput  
+                        register={register}
+                        onValueChange={(client)=> setSelectedCustomer(client)}
+                        />
+                    <div>
+                        <TextField
+                            label="Item Name"
+                            fullWidth
+                            required
+                            margin="dense"
+                            {...register('item', { required: 'Item name is required.'})}
+                        />
+                        {errors.item && <p className="text-[12px] text-[#ff0000a1]">{errors.item.message}</p>}
+                    </div>
+                </div>
+                <div>
+                    <textarea 
+                        className="border w-full my-2 rounded h-24 p-2" 
+                        placeholder="(optional) Order Description here... " 
+                        {...register('description')}
+                        />
+                </div>
+                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <div>
+                        <TextField
+                            label="Collection Date"
+                            type="date"
+                            fullWidth
+                            margin="dense"
+                            {...register('collectionDate', { required: 'Enter a  Date' })}
+                        />
+                        {errors.collectionDate && <p className="text-[12px] text-[#ff0000a1]">{errors.collectionDate.message}</p>}
                     </div>
                     <div>
-                        <textarea 
-                            className="border w-full my-2 rounded h-24 p-2" 
-                            placeholder="(optional) Order Description here... " 
-                            {...register('description')}
-                            />
-                    </div>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
-                        <div>
-                            <TextField
-                                label="Collection Date"
-                                type="date"
-                                fullWidth
-                                margin="dense"
-                                {...register('collectionDate', { required: 'Enter a  Date' })}
-                            />
-                            {errors.collectionDate && <p className="text-[12px] text-[#ff0000a1]">{errors.collectionDate.message}</p>}
-                        </div>
-                        <div>
-                            <TextField
-                                label="Completion Status"
-                                fullWidth
-                                required
-                                margin="dense"
-                                {...register('completionStatus', { required: 'Customer phone number is required.'})}
-                            />
-                            {errors.completionStatus && <p className="text-[12px] text-[#ff0000a1]">{errors.completionStatus.message}</p>}
+                        <TextField
+                            label="Completion Status"
+                            fullWidth
+                            required
+                            margin="dense"
+                            {...register('completionStatus', { required: 'Customer phone number is required.'})}
+                        />
+                        {errors.completionStatus && <p className="text-[12px] text-[#ff0000a1]">{errors.completionStatus.message}</p>}
 
-                        </div>
                     </div>
-                    <Button onClick={() => setOpenPayments(!openPayments)}>
-                        {
-                            openPayments ? 'Remove Payments' : 'Add Payments'
-                        }
-                    </Button>
+                </div>
+                <Button onClick={() => setOpenPayments(!openPayments)}>
                     {
-                        openPayments && <PaymentsForm register={register} errors={errors} />
+                        openPayments ? 'Remove Payments' : 'Add Payments'
                     }
-                </DialogContent>
-                <DialogActions>
-                <Button onClick={() => setIsEditOpen(false)}>Cancel</Button>
-                <Button onClick={handleSubmit(onSubmit)} variant="contained" color="primary">
-                    Save
                 </Button>
-                </DialogActions>
+                {
+                    openPayments && <PaymentsForm register={register} errors={errors} />
+                }
+            </DialogContent>
+            <DialogActions>
+            <Button onClick={() => setIsEditOpen(false)}>Cancel</Button>
+            <Button onClick={handleSubmit(onSubmit)} variant="contained" color="primary">
+                Save
+            </Button>
+            </DialogActions>
 
-                { loading && <ScaleLoadingSpinner loading={loading} /> }
-            </Dialog>
-            <AlertHandler severity={severity} openAlert={openAlert} setOpenAlert={setOpenAlert} message={message} />
-        </div>
+            { loading && <ScaleLoadingSpinner loading={loading} /> }
+        </Dialog>
     )
 }
 

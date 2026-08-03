@@ -6,9 +6,15 @@ const config: CodegenConfig = {
   schema: "http://localhost:3000/graphql",
   documents: ["src/**/*.{ts,jsx}"],
   generates: {
-    "src/gql/": {
+    "./src/__generated__/": {
       preset: "client",
-      plugins: []
+      plugins: [],
+      config: {
+        useTypeImports: true
+      },
+      presetConfig: {
+        gqlTagName: "gql",
+      }
     },
     "./graphql.schema.json": {
       plugins: ["introspection"]

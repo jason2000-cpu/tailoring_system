@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import AppContext from "../../../contexts/AppContext";
+import AppContext from "../../../contexts/app/AppContext";
 import { Avatar } from "@mui/material";
 import ProfileSkeleton from "./UI/ProfileSkeleton";
 import EditBusinessDetailsForm from "./EditBusinessDetailsForm";

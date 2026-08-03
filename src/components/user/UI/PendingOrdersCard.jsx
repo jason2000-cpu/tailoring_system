@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
 import { useNavigate } from "react-router";
-import { GET_BUSSINESS_ORDERS_QUERY } from "../../../mutations/ordersMutations";
+import { GET_BUSSINESS_ORDERS_QUERY } from "../../../mutations/orders";
 
 
 function PendingOrdersCard() {
@@ -15,13 +15,12 @@ function PendingOrdersCard() {
 
     useEffect(() => {
         if(data) {
-        const { businessOrders } = data.getBusinessOrders;
-        // console.log("BUSINESS ORDERS:::::", businessOrders)
+        const { data:businessOrders } = data.getBusinessOrders;
         const orders = businessOrders?.filter(order => order.completionStatus !== "Complete")
         setVal(orders?.length)
 
         }
-        if(error) console.log(error)
+        if(error) console.log("ERROR GETTING PENDING ORDERS >>>", error);
     }, [data, error])
 
 

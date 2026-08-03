@@ -1,36 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import IncomeTable from "./IncomeTable"
 import TableSearchBar from "../../clients-page/UI/TableSearchBar"
 import TableSkeleton from "../UI/TableSkeleton";
 import DeleteAddEditBtns from "./UI/DeleteAddEditBtns";
 import { useQuery, useMutation } from "@apollo/client";
-import { DELETE_BUSINESS_INCOME_MUTATION, GET_BUSINESS_INCOME_QUERY, GET_LAST_30D_INCOME } from "../../../../mutations/incomeMutations";
+import { DELETE_BUSINESS_INCOME_MUTATION, GET_BUSINESS_INCOME_QUERY, GET_LAST_30D_INCOME } from "../../../../mutations/income";
 import AddIncomeForm from "./AddIncomeForm";
 import EditIncomeForm from "./EditIncomeForm";
-import AlertHandler from "../../../AlertHandler";
 import DeleteConfirmDialog from "../UI/DeleteConfirmDialog";
 import { ScaleLoadingSpinner } from "../../UI/LoadingSpinner";
+import { useAlert } from "../../../../hooks/useAlert";
 
 function Income() {
-  const [rows, setRows] = useState([]);
+  const [ rows, setRows ] = useState([]);
   const [ editRow, setEditRow ] = useState({});
-  const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
+  const [ isAddIncomeOpen, setIsAddIncomeOpen ] = useState(false);
   const [ isEditOpen, setIsEditOpen ] = useState(false)
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedRows, setSelectedRows] = useState([]);
-  const [ message, setMessage ] = useState('')
-  const [ openAlert, setOpenAlert ] = useState(false);
-  const [ severity, setSeverity ] = useState('');
+  const [ searchTerm, setSearchTerm ] = useState('');
+  const [ selectedRows, setSelectedRows ] = useState([]);
   const [ confirmDialogOpen, setconfirmDialogOpen ] = useState(false);
 
   const { refetch: refreshIncomeStat } = useQuery(GET_LAST_30D_INCOME);
   const { data, loading, error, refetch } = useQuery(GET_BUSINESS_INCOME_QUERY);
   const [ deleteIncome, { loading: deleteLoading }] = useMutation(DELETE_BUSINESS_INCOME_MUTATION);
 
+  const { notify } = useAlert();
 
   useEffect(() => {
     if(data) {
-      const { businessIncome } = data.getBusinessIncome;
+      const { data:businessIncome } = data.getBusinessIncome;
       setRows(businessIncome)
     }
     if(error) console.log(error)
@@ -42,26 +40,26 @@ function Income() {
 
   const handleAddIncome = () => setIsAddIncomeOpen(true)
 
-  const filteredRows = rows.filter(
-    (row) =>
-      row.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.description.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredRows = useMemo(() => {
+    const term = searchTerm.toLowerCase();
+    return rows.filter((row) => 
+      row.category.toLowerCase().includes(term) ||
+      row.description.toLowerCase().includes(term)
+    )
+  }, [ rows, searchTerm ])
 
   const handleSelectionChange = (ids) => {
     setSelectedRows(ids);
   };
 
   const handleDelete = async () => {
-    // console.log("SELECTED ROWS ON DELETE:::",selectedRows)
     setconfirmDialogOpen(false)
     try {
       const response = await deleteIncome({ variables: { incomeIds: selectedRows }})
-      const { status, message } = response.data.deleteIncome;
-      if(status === 'Success') {
-        setMessage(message)
-        setOpenAlert(true);
-        setSeverity('success');
+      const { success, message } = response.data.deleteIncome;
+      
+      notify(message, success ? 'success': 'error');
+      if(success) {
         setSelectedRows([]);
         await refreshIncomeStat()
         await refetch();
@@ -69,7 +67,7 @@ function Income() {
 
     } catch (error) {
       console.log(error);
-      alert(error.message)
+      notify(error.message,'error');
     }
     
   };
@@ -134,14 +132,6 @@ function Income() {
               confirmDialogOpen={confirmDialogOpen} 
               setconfirmDialogOpen={setconfirmDialogOpen}
             />
-
-            <AlertHandler 
-                severity={severity} 
-                openAlert={openAlert} 
-                setOpenAlert={setOpenAlert} 
-                message={message} 
-
-              />
 
             { deleteLoading &&  <ScaleLoadingSpinner loading={deleteLoading} /> }
         </div>

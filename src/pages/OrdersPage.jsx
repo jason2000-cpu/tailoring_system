@@ -1,24 +1,22 @@
 import { useQuery, useMutation } from "@apollo/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import AddOrderForm from "../components/user/orders-page/AddOrderForm";
 import EditDeleteAddBtns from "../components/user/orders-page/UI/EditDeleteAddBtns";
 import TableSearchBar from "../components/user/clients-page/UI/TableSearchBar";
 import OrdersTable from "../components/user/orders-page/OrdersTable";
 import TableSkeleton from "../components/user/UI/TableSkeleton";
 import UserLayout from "../components/user/userLayout";
-import { GET_BUSSINESS_ORDERS_QUERY, DELETE_CUSTOMER_ORDER_MUTATION } from "../mutations/ordersMutations";
+import { GET_BUSSINESS_ORDERS_QUERY, DELETE_CUSTOMER_ORDER_MUTATION } from "../mutations/orders";
 // import EditOrderForm from "../components/user/orders-page/EditOrderForm";
 import AddPaymentForm from "../components/user/orders-page/AddPaymentForm";
-import AlertHandler from "../components/AlertHandler";
 import ConfirmationDialog from "../components/user/orders-page/UI/ConfirmationDialog";
+import { useAlert } from "../hooks/useAlert";
 
 function OrdersPage() {
   const [rows, setRows] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRows, setSelectedRows] = useState([]);
-  const [ message, setMessage ] = useState('')
-  const [ openAlert, setOpenAlert ] = useState(false);
-  const [ severity, setServerity ] = useState('');
+
   const [ confirmDialogOpen, setconfirmDialogOpen ] = useState(false);
   const [ rowToMarkComplete, setRowToMarkComplete ] = useState({}) 
   // const [isEditOpen, setIsEditOpen] = useState(false);
@@ -30,13 +28,12 @@ function OrdersPage() {
   const { data, loading, error, refetch } = useQuery(GET_BUSSINESS_ORDERS_QUERY);
   const [ deleteOrder ] = useMutation(DELETE_CUSTOMER_ORDER_MUTATION);
 
+  const { notify } = useAlert();
 
   useEffect(() => {
     if(data) {
-      const { businessOrders } = data.getBusinessOrders;
-      console.log("BUSINESS ORDERS:::::", businessOrders)
+      const { data:businessOrders } = data.getBusinessOrders;
       const orders = businessOrders.filter(order => order.completionStatus !== 'Complete')
-      console.log("INCOMPLETE ORDERS >>>", orders);
       setRows(orders)
 
     }
@@ -47,14 +44,16 @@ function OrdersPage() {
     setSearchTerm(e.target.value);
   };
 
-  const filteredRows = rows?.filter(
-    (row) =>
-      row.client.Fname.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.client.Sname.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.client.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.client.phone.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.item.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredRows = useMemo(() => {
+    const term = searchTerm.toLowerCase();
+    return rows.filter(row => 
+      (row.client.Fname ?? "").toLowerCase().includes(term) ||
+      (row.client.Sname ?? "").toLowerCase().includes(term) ||
+      (row.client.email ?? "").toLowerCase().includes(term) ||
+      (row.client.phone ?? "").toLowerCase().includes(term) ||
+      (row.item ?? "").toLowerCase().includes(term)
+    )
+  }, [ rows, searchTerm ])
 
   const handleSelectionChange = (ids) => {
     setSelectedRows(ids);
@@ -63,17 +62,13 @@ function OrdersPage() {
   const handleDelete = async () => {
     try {
       const response = await deleteOrder({ variables: { orderIds: selectedRows }})
-      const { status, message } = response.data.deleteOrder;
-      console.log(status, message)
-      setMessage(message)
-      setServerity('success')
-      setOpenAlert(true)
-      // alert(message)
+      const { success, message } = response.data.deleteOrder;
+      notify(message, success ? 'success' : 'error');
       setSelectedRows([]);
       await refetch();
     } catch (error) {
       console.log(error);
-      alert(error.message)
+      notify(error.message, 'error');
     }
     
   };
@@ -162,13 +157,6 @@ function OrdersPage() {
                         refetch={refetch}
 
                         />
-                    <AlertHandler 
-                      severity={severity} 
-                      openAlert={openAlert} 
-                      setOpenAlert={setOpenAlert} 
-                      message={message} 
-
-                      />
                   
                 </div>
         </UserLayout>

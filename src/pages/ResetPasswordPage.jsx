@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { useForm } from "react-hook-form";
 // import { useMutation } from '@apollo/client';
-import AppContext from "../contexts/AppContext";
+import AppContext from "../contexts/app/AppContext";
 import { Link } from "react-router";
 
 

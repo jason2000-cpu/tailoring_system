@@ -2,8 +2,8 @@ import { gql } from "@apollo/client";
 
 
 export const FETCH_USER_QUERY = gql`
-    query User($userId: String!) {
-        user(userId: $userId) {
+    query User {
+        user {
             message
             success
             data {
@@ -102,12 +102,12 @@ export const ADMIN_UPDATE_USER_MUTATION = gql`
 `
 
 export const UPDATE_PROFILE_PIC = gql`
-        mutation UpdateUserProfilePic($image: Upload!) {
-            updateUserProfilePic(image: $image) {
-                success
-                message
-            }
+    mutation UpdateUserProfilePic($image: Upload!) {
+        updateUserProfilePic(image: $image) {
+            message
+            success
         }
+    }
 `
 
 export const TOGGLE_ACTIVATION_MUTATION = gql`

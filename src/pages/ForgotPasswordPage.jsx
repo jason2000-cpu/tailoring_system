@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation } from '@apollo/client';
 import { Link } from "react-router";
-import { FORGOT_PASSWORD_REQUEST_MUTAION } from "../mutations/userMutations";
+import { FORGOT_PASSWORD_REQUEST_MUTAION } from "../mutations/user";
 
 function FogortPasswordPage() {
     const [message, setMessage] = useState('');
