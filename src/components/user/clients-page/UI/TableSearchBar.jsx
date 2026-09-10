@@ -5,25 +5,25 @@ import { IoSearch } from "react-icons/io5";
 function TableSearchBar({ filteredRows, searchTerm, handleSearch, type}) {
 
     return (
-        <div className="md:flex md:space-x-10 space-y-4 md:space-y-0">
-            <span className="font-bold text-2xl">
+        <div className="md:flex md:items-center md:space-x-6 space-y-3 md:space-y-0">
+            <span className="font-heading font-bold text-xl text-custom-black">
                 {
-                    type === 'customers' ? 'Customers' : 
-                    type === 'orders' ? 'Orders' : 
-                    type === 'income' ? 'Income' : 
+                    type === 'customers' ? 'Customers' :
+                    type === 'orders' ? 'Orders' :
+                    type === 'income' ? 'Income' :
                     type === 'users' ? 'Users' : 'Expenses'
                 }
-                ({filteredRows?.length})
+                <span className="text-custom-gray font-normal"> ({filteredRows?.length})</span>
             </span>
-            <div className="flex items-center justify-between border border-light-green p-1 md:w-96 h-10 rounded">
-                <input 
-                    type="text" 
+            <div className="flex items-center gap-2 bg-white border border-gray-300 px-3 md:w-80 h-10 rounded-lg focus-within:border-green-600 focus-within:ring-1 focus-within:ring-green-600">
+                <IoSearch size={18} className="text-custom-gray shrink-0" />
+                <input
+                    type="text"
                     placeholder="Search name or email"
-                    className="outline-none w-full px-1"
+                    className="outline-none w-full bg-transparent text-sm"
                     value={searchTerm}
                     onChange={handleSearch}
                     />
-                    <IoSearch size={24} className="text-light-green" />
             </div>
     </div>
     )

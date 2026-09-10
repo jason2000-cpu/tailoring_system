@@ -26,7 +26,7 @@ function OrdersHistoryPage() {
       setRows(orders)
     }
 
-    if (error) notify(error, 'error');
+    if (error) notify(error.message, 'error');
 
   }, [data, error, notify])
 
@@ -71,34 +71,34 @@ function OrdersHistoryPage() {
 
     return (
         <UserLayout>
-            <div className="w-[99%] px-2 md:px-4 flex flex-col justify-center">
-                <div className="space-y-4 md:space-y-0 md:flex justify-between mb-4">
-                    <TableSearchBar 
-                        filteredRows={filteredRows} 
-                        searchTerm={searchTerm} 
+            <div className="p-4 md:p-6 space-y-4">
+                <div className="flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
+                    <TableSearchBar
+                        filteredRows={filteredRows}
+                        searchTerm={searchTerm}
                         handleSearch={handleSearch}
                         type={"orders"}
 
                         />
-                    <DeleteBtn 
-                        selectedRows={selectedRows} 
-                        handleDelete={handleDelete} 
+                    <DeleteBtn
+                        selectedRows={selectedRows}
+                        handleDelete={handleDelete}
 
                         />
                 </div>
-                <div className="w-[22.5rem] md:w-full my-4 md:my-0">
+                <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
                     {
-                    loading ? 
-                        <TableSkeleton /> : 
-                        <HistoryTable  
-                        filteredRows={filteredRows} 
+                    loading ?
+                        <TableSkeleton /> :
+                        <HistoryTable
+                        filteredRows={filteredRows}
                         handleSelectionChange={handleSelectionChange}
-                            
+
                         />
-                    
+
                     }
                 </div>
-                
+
                 {
                 deleteLoading && <ScaleLoadingSpinner loading={deleteLoading} />
                 }

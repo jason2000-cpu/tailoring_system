@@ -31,33 +31,37 @@ function SideBar({ sideBarItems }) {
     }
 
     return (
-        <div className="hidden md:flex   flex-col justify-between border-r-2 border-r-custom-white shadow h-[100vh] w-44 p-4 pt-6">
-            <div className="space-y-16">
-                <div className="flex items-center space-x-1">
-                    <img className="text-custom-white" src={logo} alt="LOGO" />
-                    <span className="font-rubik">{businessName?.split(" ")[0]}</span>
+        <div className="hidden md:flex flex-col justify-between bg-green-600 h-[100vh] w-56 p-4 pt-6 shrink-0">
+            <div className="space-y-10">
+                <div className="flex items-center space-x-2 px-2">
+                    <img className="h-8 w-8 object-contain" src={logo} alt="LOGO" />
+                    <span className="font-heading font-semibold text-white truncate">{businessName?.split(" ")[0]}</span>
                 </div>
-                <div className="space-y-6">
+                <div className="space-y-1">
                     {
                         sideBarItems.map((item) => (
-                            <NavLink 
+                            <NavLink
                                 to={item.path} key={item.id}
                                 className={({ isActive }) =>
-                                    `${isActive ? "text-[blue]" : ""} flex items-center cursor-pointer py-1 px-1 border rounded space-x-2`
-                                } 
+                                    `${isActive ? "bg-white text-green-700" : "text-green-50 hover:bg-white/10"} flex items-center cursor-pointer py-2 px-3 rounded-lg space-x-3 transition-colors`
+                                }
                                 >
-                                    {React.createElement(item.logo, { size: 24, className: "dark:text-custom-gray text-light-green"})}
-                                    <span className="tex-md font-semibold font-raleway">{item.name}</span>
+                                    {React.createElement(item.logo, { size: 20, className: "shrink-0"})}
+                                    <span className="text-sm font-semibold font-heading">{item.name}</span>
                             </NavLink>
                         ))
                     }
 
                 </div>
             </div>
-            <div onClick={handleLogout} className="flex items-center justify-center space-x-2 cursor-pointer">
-                <BiLogOutCircle size={24} className="text-light-green" />
-                <span className="font-semibold">Logout</span>
-            </div>
+            <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center justify-center space-x-2 py-2 px-3 rounded-lg text-green-50 hover:bg-white/10 transition-colors cursor-pointer"
+            >
+                <BiLogOutCircle size={20} />
+                <span className="text-sm font-semibold">Logout</span>
+            </button>
         </div>
     )
 }

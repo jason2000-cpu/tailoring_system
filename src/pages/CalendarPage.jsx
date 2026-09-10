@@ -3,7 +3,7 @@ import MyCalendar from "../components/user/calendar-page/MyCalendar";
 import EventForm from "../components/user/calendar-page/EventForm";
 import { useMutation, useQuery } from "@apollo/client";
 import { GET_USER_EVENTS_QUERY, UPDATE_USER_EVENT_MUTATION,DELETE_USER_EVENT_MUTATION } from "../mutations/events";
-import Layout from "../components/Layout";
+import UserLayout from "../components/user/userLayout";
 import { useAlert } from "../hooks/useAlert";
 
 
@@ -23,7 +23,7 @@ const CalendarPage = () => {
       setEvents(userEvents)
     }
 
-    if (error) notify(error, "error");
+    if (error) notify(error.message, "error");
   }, [data, error, notify ])
 
   const handleSelectEvent = (event) => {
@@ -72,13 +72,13 @@ const CalendarPage = () => {
   };
 
   return (
-    <Layout>
-        <div className="p-2 md:p-4">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-bold mb-4">Your Schedules</h2>
+    <UserLayout>
+        <div className="p-4 md:p-6 space-y-4">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-heading font-bold text-custom-black">Your Schedules</h2>
                 <button
                   onClick={() => setIsEventDialogOpen(true)}
-                  className="border px-2 rounded py-1 bg-light-green text-custom-white"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-green-600 text-white hover:bg-green-700 transition-colors"
                 >
               Add Event</button>
           </div>
@@ -94,7 +94,7 @@ const CalendarPage = () => {
 
           <MyCalendar events={events} handleSelectEvent={handleSelectEvent} />
         </div>
-    </Layout>
+    </UserLayout>
   );
 };
 

@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 function MeasurementsForm({ register, errors }) {
     return (
         <div>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div className="w-full">
                         <TextField
                             label="Height"
@@ -26,7 +26,7 @@ function MeasurementsForm({ register, errors }) {
                         {errors.measurements?.hand && <p className="text-[12px] text-[#ff0000a1]">{errors.measurements.hand.message}</p>}
                     </div>
                 </div>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div className="w-full">
                         <TextField
                             label="Chest"
@@ -48,7 +48,7 @@ function MeasurementsForm({ register, errors }) {
                         {errors.measurements?.hips && <p className="text-[12px] text-[#ff0000a1]">{errors.measurements.hips.message}</p>}
                     </div>
                 </div>
-                <div className="md:grid grid-cols-2 gap-10">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10">
                     <div className="w-full">
                         <TextField
                             label="Shoulders"

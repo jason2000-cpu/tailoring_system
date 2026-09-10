@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import IncomeTable from "./IncomeTable"
 import TableSearchBar from "../../clients-page/UI/TableSearchBar"
 import TableSkeleton from "../UI/TableSkeleton";
-import DeleteAddEditBtns from "./UI/DeleteAddEditBtns";
+import ActionButtonRow from "../../../UI/ActionButtonRow";
 import { useQuery, useMutation } from "@apollo/client";
 import { DELETE_BUSINESS_INCOME_MUTATION, GET_BUSINESS_INCOME_QUERY, GET_LAST_30D_INCOME } from "../../../../mutations/income";
 import AddIncomeForm from "./AddIncomeForm";
@@ -82,34 +82,35 @@ function Income() {
 
 
     return (
-        <div>
-            <div className="space-y-4 md:space-y-0 mb-4 md:flex  justify-between ">
-                <TableSearchBar 
-                    filteredRows={filteredRows} 
-                    searchTerm={searchTerm} 
+        <div className="space-y-4">
+            <div className="flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
+                <TableSearchBar
+                    filteredRows={filteredRows}
+                    searchTerm={searchTerm}
                     handleSearch={handleSearch}
                     type={"income"}
 
                     />
-                <DeleteAddEditBtns 
-                    selectedRows={selectedRows} 
-                    setconfirmDialogOpen={setconfirmDialogOpen} 
-                    handleEdit={handleEdit}
-                    type={"income"}
-                    handleAddIncome={handleAddIncome}
-
+                <ActionButtonRow
+                    onDelete={() => setconfirmDialogOpen(true)}
+                    deleteDisabled={selectedRows?.length === 0}
+                    middleActions={[
+                        { label: "Edit", onClick: handleEdit, disabled: selectedRows?.length !== 1 },
+                    ]}
+                    onAdd={handleAddIncome}
+                    addLabel="Add Income"
                     />
             </div>
-            <div className="w-[22.5rem] md:w-full my-4 md:my-0">
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
               {
-                loading ? 
-                  <TableSkeleton /> : 
-                  <IncomeTable  
-                    filteredRows={filteredRows} 
+                loading ?
+                  <TableSkeleton /> :
+                  <IncomeTable
+                    filteredRows={filteredRows}
                     handleSelectionChange={handleSelectionChange}
 
                   />
-                
+
               }
             </div>
 

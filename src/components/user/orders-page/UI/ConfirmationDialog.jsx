@@ -1,7 +1,6 @@
 import PropTypes from "prop-types";
 import { useMutation, useQuery } from "@apollo/client";
-import { Dialog, DialogActions, DialogContent, DialogTitle, Button } from "@mui/material";
-import { ScaleLoadingSpinner } from "../../UI/LoadingSpinner";
+import ConfirmDialog from "../../../UI/ConfirmDialog";
 import { GET_BUSSINESS_ORDERS_QUERY, UPDATE_CUSTOMER_ORDER_MUTATION } from "../../../../mutations/orders";
 import { GET_BUSSINESS_CUSTOMERS_QUERY } from "../../../../mutations/customers";
 import { GET_LAST_30D_INCOME } from "../../../../mutations/income";
@@ -19,7 +18,7 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
 
 
     const handlMarkComplete = async () => {
-        
+
         try {
           const response = await updateOrder({ variables: {
             input: { orderId: rowToMarkComplete.id, completionStatus: 'Complete'}
@@ -32,62 +31,43 @@ function ConfirmationDialog({rowToMarkComplete,  confirmDialogOpen, setconfirmDi
             await refreshCustomers();
             await refreshOrders();
           }
-          
+
         } catch(error) {
           console.log(error.message);
           notify(error.message, 'error');
         } finally {
             setconfirmDialogOpen(false)
         }
-    
+
       }
       const isPaymentFull = payments && payments?.totalAmount !== 0 && payments.totalAmount === payments.paidAmount;
 
     return (
-        <Dialog open={confirmDialogOpen} onClose={()=> setconfirmDialogOpen(false)} >
-            <DialogTitle>Confirm Completion</DialogTitle>
-            <DialogContent>
-                {
-                    !payments || payments?.totalAmount === 0 ? 
-                    'This order has no payments.' 
-                    : 
-                    payments.totalAmount !== payments.paidAmount ? 
-                    'This Order has pending payments.' 
-                    :
-                    'Are you sure you want to mark this order as complete?'
-                }
-            </DialogContent>
-            <DialogActions>
-                <Button 
-                    sx={{ paddingX: 1, paddingY: 0 }} 
-                    onClick={()=> setconfirmDialogOpen(false)} 
-                    color="secondary"
-                    >
-                    Cancel
-                </Button>
-                <Button 
-                    onClick={handlMarkComplete} 
-                    sx={{ paddingX: 1, paddingY: 0, display: `${!isPaymentFull && 'none'}`}} 
-                    variant="outlined" 
-                    color="primary"
-                    >
-                    Confirm
-                </Button>
-            </DialogActions>
+        <ConfirmDialog
+            open={confirmDialogOpen}
+            onClose={() => setconfirmDialogOpen(false)}
+            title="Confirm Completion"
+            onConfirm={handlMarkComplete}
+            showConfirm={isPaymentFull}
+            loading={loading}
+        >
             {
-                loading && <ScaleLoadingSpinner loading={loading} />
+                !payments || payments?.totalAmount === 0 ?
+                'This order has no payments.'
+                :
+                payments.totalAmount !== payments.paidAmount ?
+                'This Order has pending payments.'
+                :
+                'Are you sure you want to mark this order as complete?'
             }
-
-        </Dialog>
+        </ConfirmDialog>
     )
 }
 
 ConfirmationDialog.propTypes = {
     confirmDialogOpen: PropTypes.bool.isRequired,
     setconfirmDialogOpen: PropTypes.func.isRequired,
-    handlMarkComplete: PropTypes.func.isRequired,
     rowToMarkComplete: PropTypes.object.isRequired
-    
 }
 
 export default ConfirmationDialog;

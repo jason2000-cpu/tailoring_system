@@ -1,10 +1,54 @@
-@import url('https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&family=Rubik+Mono+One&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Raleway:ital,wght@0,100..900;1,100..900&family=Rubik+Mono+One&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Raleway:ital,wght@0,100..900;1,100..900&family=Rubik+Mono+One&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Raleway:ital,wght@0,100..900;1,100..900&family=Rubik+Bubbles&family=Rubik+Mono+One&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,5..1200,300..900;1,5..1200,300..900&display=swap');
-/* @import "react-big-calendar/lib/css/react-big-calendar.css"; */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-DMsans text-custom-black bg-custom-white antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+}
+
+/* react-big-calendar brand theming (library ships its own blue-accented defaults) */
+.rbc-toolbar {
+  @apply flex-wrap gap-2;
+}
+.rbc-toolbar-label {
+  @apply font-heading font-semibold text-custom-black order-first w-full text-center mb-1 md:order-none md:w-auto md:mb-0;
+}
+.rbc-toolbar button {
+  @apply font-DMsans text-xs md:text-sm text-custom-gray border border-gray-300 rounded-lg shadow-none px-2 py-1 md:px-3 md:py-1.5;
+}
+.rbc-toolbar button:hover {
+  @apply bg-gray-50 text-custom-black;
+}
+.rbc-toolbar button.rbc-active,
+.rbc-toolbar button.rbc-active:hover {
+  @apply bg-green-600 text-white border-green-600;
+}
+.rbc-header {
+  @apply font-DMsans font-semibold text-custom-black border-gray-100;
+}
+.rbc-month-view,
+.rbc-time-view {
+  @apply border-gray-100 rounded-lg;
+}
+.rbc-day-bg + .rbc-day-bg,
+.rbc-month-row + .rbc-month-row,
+.rbc-header + .rbc-header,
+.rbc-time-content > * + * > * {
+  @apply border-gray-100;
+}
+.rbc-off-range-bg {
+  @apply bg-gray-50;
+}
+.rbc-today {
+  @apply bg-green-50;
+}
+.rbc-show-more {
+  @apply text-green-700 font-medium;
+}

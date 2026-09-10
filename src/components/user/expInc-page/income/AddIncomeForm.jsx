@@ -53,7 +53,7 @@ function AddIncomeForm({ isAddIncomeOpen, setIsAddIncomeOpen, refetch  }) {
         <Dialog fullWidth={true} maxWidth={"sm"} open={isAddIncomeOpen} onClose={() => setIsAddIncomeOpen(false)}>
             <DialogTitle>Add Income</DialogTitle>
             <DialogContent>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                 <div className="w-full">
                         <FormControl fullWidth  sx={{ marginTop: "9px"}}>
                             <InputLabel id="demo-simple-select-label" className="z-10">Category</InputLabel>

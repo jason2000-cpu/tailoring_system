@@ -48,7 +48,7 @@ function AddCustomerForm({isAddOpen, setIsAddOpen,refetch }) {
         <Dialog fullWidth={true} maxWidth={"sm"} open={isAddOpen} onClose={() => setIsAddOpen(false)}>
             <DialogTitle>Add Customer</DialogTitle>
             <DialogContent>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div className="w-full">
                         <TextField
                             label="First Name"
@@ -70,7 +70,7 @@ function AddCustomerForm({isAddOpen, setIsAddOpen,refetch }) {
                         {errors.Sname && <p className="text-[12px] text-[#ff0000a1]">{errors.Sname.message}</p>}
                     </div>
                 </div>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div>
                         <TextField
                             label="Email (optional)"

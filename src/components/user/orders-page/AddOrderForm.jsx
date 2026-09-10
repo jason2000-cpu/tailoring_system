@@ -66,7 +66,7 @@ function AddOrderForm({ setIsAddOpen, refetch, isAddOpen}) {
         <Dialog fullWidth={true} maxWidth={"sm"} open={isAddOpen} onClose={() => setIsAddOpen(false)}>
             <DialogTitle>Add Customer Order</DialogTitle>
             <DialogContent >
-                <div className="md:grid grid-cols-2 gap-10 pt-2 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 pt-2 mb-1">
                     <SearchClientInput  
                         register={register}
                         onValueChange={(client)=> setSelectedCustomer(client)}
@@ -89,7 +89,7 @@ function AddOrderForm({ setIsAddOpen, refetch, isAddOpen}) {
                         {...register('description')}
                         />
                 </div>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div>
                         <TextField
                             shrink

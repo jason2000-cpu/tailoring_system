@@ -19,7 +19,7 @@ function Layout({ children }) {
             isLoading ? <HashLoadingSpinner loading={isLoading} /> : (
               <div className="flex">
                 <SideBar sideBarItems={ user?.role === 'USER' ? userSideBarItems : adminSideBarItems} />
-                <div className="w-full">
+                <div className="w-full min-w-0">
                   <TopBar />
                   <div>
                     { children }

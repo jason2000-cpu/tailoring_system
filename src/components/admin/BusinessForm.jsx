@@ -5,7 +5,7 @@ import PropTypes from "prop-types"
 function BusinessForm({ register, errors }) {
     return (
         <div>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div className="w-full">
                         <TextField
                             label="Business Name"
@@ -34,7 +34,7 @@ function BusinessForm({ register, errors }) {
                         {errors.business?.email && <p className="text-[12px] text-[#ff0000a1]">{errors.business.email.message}</p>}
                     </div>
                 </div>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div className="w-full">
                         <TextField
                             label="Business Phone"

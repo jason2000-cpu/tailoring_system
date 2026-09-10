@@ -17,17 +17,17 @@ function MyCalendar({ events, handleSelectEvent }) {
 
     const eventStyleGetter = (event) => {
       let backgroundColor = "#1C4532";
-      if (event.type === "order") backgroundColor = "#718096";
-      if (event.type === "fitting") backgroundColor = "#718096";
-      if (event.type === "payment") backgroundColor = "#718096";
-  
+      if (event.type === "order") backgroundColor = "#37517E";
+      if (event.type === "fitting") backgroundColor = "#D97706";
+      if (event.type === "payment") backgroundColor = "#16A34A";
+
       return {
-        style: { backgroundColor, color: "white", borderRadius: "5px", padding: "2px" },
+        style: { backgroundColor, color: "white", borderRadius: "6px", padding: "2px 6px", border: "none" },
       };
     };
-    
+
     return (
-        <div className="h-[78vh] w-[22.5rem] md:w-full">
+        <div className="h-[70vh] md:h-[78vh] w-full bg-white rounded-xl border border-gray-100 shadow-sm p-2 md:p-4">
           <Calendar
             events={formattedEvents}
             startAccessor="start"
@@ -39,7 +39,6 @@ function MyCalendar({ events, handleSelectEvent }) {
             defaultDate={new Date()}
             popup={true}
             onSelectEvent={handleSelectEvent}
-            onShowMore={(events) => this.setState({ showModal: true, events })}
           />
         </div>
     )

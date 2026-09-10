@@ -56,7 +56,7 @@ function EditExpenseForm({ setIsEditOpen, refetch, editRow, isEditOpen }) {
         <Dialog fullWidth={true} maxWidth={"sm"} open={isEditOpen} onClose={() => setIsEditOpen(false)}>
             <DialogTitle>Edit Expense</DialogTitle>
             <DialogContent>
-            <div className="md:grid grid-cols-2 gap-10 mb-1">
+            <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div>
                         <TextField
                             label="Category"

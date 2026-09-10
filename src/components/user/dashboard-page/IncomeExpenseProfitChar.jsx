@@ -65,41 +65,44 @@ const IncomeExpenseProfitChart = () => {
   // console.log("CURRENT DATA", financialData)
 
   return (
-    <div className="p-2 md:p-4">
-      <div className="flex justify-end space-x-4 mb-4">
-        {["DAILY", "MONTHLY", "YEARLY"].map((tf) => (
-          <button
-            key={tf}
-            onClick={() => setTimeframe(tf)}
-            className={`px-4 py-1 rounded ${
-              timeframe === tf ? "bg-light-green text-custom-white" : "text-light-green border border-light-green"
-            }`}
-          >
-            {tf.charAt(0).toUpperCase() + tf.slice(1)}
-          </button>
-        ))}
+    <div className="p-4 md:p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="font-heading text-lg font-semibold text-custom-black">Income, Expenses &amp; Profit</h2>
+        <div className="flex space-x-2">
+          {["DAILY", "MONTHLY", "YEARLY"].map((tf) => (
+            <button
+              key={tf}
+              onClick={() => setTimeframe(tf)}
+              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                timeframe === tf ? "bg-green-600 text-white" : "text-green-600 border border-green-200 hover:bg-green-50"
+              }`}
+            >
+              {tf.charAt(0).toUpperCase() + tf.slice(1).toLowerCase()}
+            </button>
+          ))}
+        </div>
       </div>
 
       {
         loading ? (
-          <div className="border border-custom-white shadow-md flex justify-center items-center h-[350px]">
-            <ScaleLoader size={20} />
+          <div className="flex justify-center items-center h-[350px]">
+            <ScaleLoader size={20} color="#1C4532" />
           </div>
         ) : error ? (
-          <div className="border border-custom-white shadow-md flex justify-center items-center h-[350px]">
-            <span>{ error }</span>
+          <div className="flex justify-center items-center h-[350px] text-danger text-sm">
+            <span>{ error.message }</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height={350}>
               <BarChart data={financialData[timeframe.toLowerCase()]} margin={{ top: 0, right: 0, left: 20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
+                <CartesianGrid strokeDasharray="3 3" stroke="#EDF2F7" />
+                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="income" fill="#1C4532" name="Income" />
-                <Bar dataKey="expenses" fill="#ff00006e" name="Expenses" />
-                <Bar dataKey="profit" fill="#718096" name="Profit" />
+                <Bar dataKey="income" fill="#1C4532" name="Income" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="expenses" fill="#DC2626" name="Expenses" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="profit" fill="#37517E" name="Profit" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
         )

@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { useMutation } from '@apollo/client';
 import { Link } from "react-router";
 import { FORGOT_PASSWORD_REQUEST_MUTAION } from "../mutations/user";
+import TextInput from "../components/UI/TextInput";
 
 function FogortPasswordPage() {
     const [message, setMessage] = useState('');
@@ -12,65 +13,61 @@ function FogortPasswordPage() {
       handleSubmit,
       formState: { errors },
     } = useForm();
-    const [ passwordResetRequest ] = useMutation(FORGOT_PASSWORD_REQUEST_MUTAION);
-  
+    const [ passwordResetRequest, { loading } ] = useMutation(FORGOT_PASSWORD_REQUEST_MUTAION);
+
     const onSubmit = async (data) => {
       try {
-        // console.log(data)
         setError('')
         setMessage('')
         const response = await passwordResetRequest({ variables: {
             email: data.email
         }})
         const { status, message } = response.data.passwordResetRequest;
-        console.log(status, message)
         if(status === 'Success') setMessage(message)
         if(status === 'Error') setError(message)
       } catch(error) {
         console.log(error)
+        setError(error.message)
       }
     }
-    
-  
-    return (
-        <div className="flex space-y-4 justify-center pt-24 md:pt-0  md:items-center min-h-screen">
-            <div className="w-full max-w-md ">
-                <div className="flex justify-center my-3">
-                    <span className="text-4xl font-bold  py-4">Reset Password</span>
-                </div>
-                <form onSubmit={handleSubmit(onSubmit)} className=" h-62 p-8">
-                    <div className=" space-y-1 ">
-                        <label htmlFor="email" className="font-semibold">Email</label>
-                        <input
-                            className="bg-[#F7FAFC] w-full px-3 py-2 border border-[#CBD5E0] rounded-lg outline-none focus:border-light-green transition-all duration-200"
-                            {...register('email', {
-                                required: 'Email is required',
-                                pattern: {
-                                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                                message: 'Please enter a valid email',
-                                },
-                            })}
-                        />
-                        {errors.email && <p className="text-[#ff0000a1]">{errors.email.message}</p>}
-                    </div>
 
-                    <button className=" w-full border my-4 py-3 rounded-xl bg-light-green text-lg text-custom-white font-semibold" type="submit">Send Reset Link</button>
+
+    return (
+        <div className="flex space-y-4 justify-center pt-24 md:pt-0 md:items-center min-h-screen bg-custom-white">
+            <div className="w-full max-w-md px-6">
+                <div className="flex justify-center my-3">
+                    <span className="font-heading text-3xl font-bold text-custom-black py-4">Reset Password</span>
+                </div>
+                <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 space-y-4">
+                    <TextInput
+                        label="Email"
+                        error={errors.email?.message}
+                        {...register('email', {
+                            required: 'Email is required',
+                            pattern: {
+                            value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                            message: 'Please enter a valid email',
+                            },
+                        })}
+                    />
+
+                    <button className="w-full py-2.5 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700 transition-colors disabled:opacity-60" type="submit" disabled={loading}>
+                        { loading ? "Sending..." : "Send Reset Link" }
+                    </button>
                     <div>
                         {message && (
-                        <p className="mt-6 text-center text-sm text-[green]">{message}</p>
+                        <p className="text-center text-sm text-success">{message}</p>
                         )}
 
                         {error && (
-                        <p className="mt-6 text-center text-sm text-[#ff0000a1]">{error}</p>
+                        <p className="text-center text-sm text-danger">{error}</p>
                         )}
                     </div>
                 </form>
 
-                <div className="flex justify-center space-x-1">
-                  <span>Remembered Your Password? </span>
-                  <span className="text-light-green">
-                    <Link to={"/"}>Click here to Login</Link>
-                  </span>
+                <div className="flex justify-center gap-1 mt-4 text-sm">
+                  <span>Remembered Your Password?</span>
+                  <Link to={"/"} className="text-green-700 font-semibold hover:underline">Click here to Login</Link>
                 </div>
             </div>
         </div>

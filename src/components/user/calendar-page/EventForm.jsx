@@ -94,7 +94,7 @@ function EventForm({
             </div>
 
 
-            <div id="calendar" className="md:grid grid-cols-2 gap-28 mt-2">
+            <div id="calendar" className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-28 mt-2">
               <div>
                 <Controller
                   name="start"

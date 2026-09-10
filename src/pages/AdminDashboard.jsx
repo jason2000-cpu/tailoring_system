@@ -4,10 +4,12 @@ import StatsCards from "../components/admin/StatsCards";
 import UsersTable from "../components/admin/UsersTable";
 import { useMutation, useQuery } from "@apollo/client";
 import { FETCH_ALL_USERS_QUERY, DELTE_USERS_MUTATION } from "../mutations/user";
-import AddEditDeleteBtns from "../components/admin/UI/AddEditDeleteBtns";
+import ActionButtonRow from "../components/UI/ActionButtonRow";
 import TableSearchBar from "../components/user/clients-page/UI/TableSearchBar";
+import TableSkeleton from "../components/user/UI/TableSkeleton";
 import AddUserForm from "../components/admin/AddUserForm";
 import EditUserForm from "../components/admin/EditUserForm";
+import { useAlert } from "../hooks/useAlert";
 
 
 function AdminDashboard() {
@@ -17,8 +19,9 @@ function AdminDashboard() {
     const [ isAddOpen, setIsAddOpen ] = useState(false);
     const [ isEditOpen, setIsEditOpen ] = useState(false);
     const [ editRow, setEditRow ] = useState({});
-    const { data, error, refetch } = useQuery(FETCH_ALL_USERS_QUERY);
+    const { data, loading, error, refetch } = useQuery(FETCH_ALL_USERS_QUERY);
     const [ deleteUser ] = useMutation(DELTE_USERS_MUTATION)
+    const { notify } = useAlert();
 
 
     useEffect(() => {
@@ -45,24 +48,21 @@ function AdminDashboard() {
       };
     
       const handleDelete = async () => {
-        console.log(selectedRows)
         try {
           const response = await deleteUser({ variables: { userIds: selectedRows }})
           const { status, message } = response.data.deleteUser;
-          console.log(status, message)
-          alert(message)
+          notify(message, status === 'Success' ? 'success' : 'error');
           setSelectedRows([]);
           await refetch();
         } catch (error) {
           console.log(error);
-          alert(error.message)
+          notify(error.message, 'error');
         }
-        
+
       };
-      
+
       const handleEdit = () => {
         const rowToEdit = rows.find((row) => row.id === selectedRows[0]);
-        console.log("ROW TO EDIT:::", rowToEdit)
         setEditRow(rowToEdit);
         setIsEditOpen(true);
       };
@@ -77,46 +77,50 @@ function AdminDashboard() {
 
     return (
         <AdminLayout>
-            <div className="m-2 md:m-4">
-                <StatsCards usersTotal={rows?.length} />
-                <div>
-                    <div className="space-y-4 md:space-y-0 md:flex justify-between py-4">
+            <div className="p-4 md:p-6 space-y-6">
+                <StatsCards usersTotal={rows?.length} loading={loading} />
+                <div className="space-y-4">
+                    <div className="flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
                         <TableSearchBar
                             filteredRows={filteredRows}
                             searchTerm={searchTerm}
                             handleSearch={handleSearch}
                             type="users"
                             />
-                        <AddEditDeleteBtns 
-                            selectedRows={selectedRows} 
-                            handleDelete={handleDelete} 
-                            handleEdit={handleEdit} 
-                            handleAddUser={handleAddUser}
-
+                        <ActionButtonRow
+                            onDelete={handleDelete}
+                            deleteDisabled={selectedRows?.length === 0}
+                            middleActions={[
+                                { label: "Edit", onClick: handleEdit, disabled: selectedRows?.length !== 1 },
+                            ]}
+                            onAdd={handleAddUser}
+                            addLabel="Add User"
                             />
                     </div>
-                    <div>
-                        <div className="w-[22.5rem] md:w-full my-4 md:my-0">
+                    <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                      {
+                        loading ?
+                          <TableSkeleton /> :
                           <UsersTable
                               filteredRows={filteredRows}
                               handleSelectionChange={handleSelectionChange}
                           />
-                        </div>
-
-                        <AddUserForm 
-                            isAddOpen={isAddOpen} 
-                            setIsAddOpen={setIsAddOpen}
-                            refetch={refetch}
-
-                        />
-
-                        <EditUserForm 
-                            isEditOpen={isEditOpen}
-                            setIsEditOpen={setIsEditOpen}
-                            editRow={editRow}
-                            refetch={refetch}
-                        />
+                      }
                     </div>
+
+                    <AddUserForm
+                        isAddOpen={isAddOpen}
+                        setIsAddOpen={setIsAddOpen}
+                        refetch={refetch}
+
+                    />
+
+                    <EditUserForm
+                        isEditOpen={isEditOpen}
+                        setIsEditOpen={setIsEditOpen}
+                        editRow={editRow}
+                        refetch={refetch}
+                    />
                 </div>
             </div>
         </AdminLayout>

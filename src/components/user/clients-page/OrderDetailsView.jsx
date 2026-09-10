@@ -3,6 +3,7 @@ import { useQuery } from "@apollo/client";
 import { GET_CLIENT_ORDER_QUERY } from "../../../mutations/orders";
 import PropTypes from "prop-types";
 import { ScaleLoadingSpinner } from "../UI/LoadingSpinner";
+import { useAlert } from "../../../hooks/useAlert";
 
 
 function OrderDetailsView({ clientId }) {
@@ -10,6 +11,7 @@ function OrderDetailsView({ clientId }) {
     const { data, error, loading } = useQuery(GET_CLIENT_ORDER_QUERY, {
         variables: { clientId: clientId }
     })
+    const { notify } = useAlert();
 
     useEffect(() => {
         if(data) {
@@ -17,9 +19,9 @@ function OrderDetailsView({ clientId }) {
             setOrders(orders);
         }
         if(error) {
-            alert(error.message)
+            notify(error.message, 'error');
         }
-    }, [data, error])
+    }, [data, error, notify])
 
     return (
         <div>
@@ -32,7 +34,7 @@ function OrderDetailsView({ clientId }) {
                             orders.map((order, key) => (
                                 <div key={order.id} className=" mt-4">
                                     <span className="font-bold underline">Item #{ key + 1}</span>
-                                    <div className="my-1 ml-4 grid grid-cols-2">
+                                    <div className="my-1 ml-4 grid grid-cols-1 md:grid-cols-2 gap-2">
                                         <div className="flex flex-col">
                                             <span className="text-sm font-semibold">Items</span>
                                             <span className="ml-4">{order?.item}</span>
@@ -42,7 +44,7 @@ function OrderDetailsView({ clientId }) {
                                             <span className="ml-4">{order?.completionStatus}</span>
                                         </div>
                                     </div>
-                                    <div className="my-4 ml-4 grid grid-cols-2">
+                                    <div className="my-4 ml-4 grid grid-cols-1 md:grid-cols-2 gap-2">
                                         <div className="flex flex-col">
                                             <span className="text-sm font-semibold">Collection Date</span>
                                             <span className="ml-4">{new Date(order.collectionDate).toDateString()}</span>

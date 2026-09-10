@@ -59,7 +59,7 @@ function AddUserForm({ setIsAddOpen, refetch, isAddOpen}) {
             <Dialog fullWidth={true} maxWidth={"sm"} open={isAddOpen} onClose={() => setIsAddOpen(false)}>
                 <DialogTitle>Creat New User</DialogTitle>
                 <DialogContent>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                         <div>
                             <TextField
                                 label="First Name"
@@ -81,7 +81,7 @@ function AddUserForm({ setIsAddOpen, refetch, isAddOpen}) {
                             {errors.Sname && <p className="text-[12px] text-[#ff0000a1]">{errors.Sname.message}</p>}
                         </div>
                     </div>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                         <div>
                             <TextField
                                 label="Email"
@@ -109,7 +109,7 @@ function AddUserForm({ setIsAddOpen, refetch, isAddOpen}) {
 
                         </div>
                     </div>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                         <div>
                             <Select
                                 name="role"

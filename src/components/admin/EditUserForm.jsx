@@ -78,7 +78,7 @@ function EditUserForm({ setIsEditOpen, refetch, editRow, isEditOpen}) {
             <Dialog fullWidth={true} maxWidth={"sm"} open={isEditOpen} onClose={() => setIsEditOpen(false)}>
                 <DialogTitle>Creat New User</DialogTitle>
                 <DialogContent>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                         <div>
                             <TextField
                                 label="First Name"
@@ -100,7 +100,7 @@ function EditUserForm({ setIsEditOpen, refetch, editRow, isEditOpen}) {
                             {errors.Sname && <p className="text-[12px] text-[#ff0000a1]">{errors.Sname.message}</p>}
                         </div>
                     </div>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                         <div>
                             <TextField
                                 label="Email"
@@ -128,7 +128,7 @@ function EditUserForm({ setIsEditOpen, refetch, editRow, isEditOpen}) {
 
                         </div>
                     </div>
-                    <div className="md:grid grid-cols-2 gap-10 mb-1">
+                    <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                         <div>
                             <Select
                                 name="role"

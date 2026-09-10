@@ -6,7 +6,7 @@ import PendingOrdersCard from "./UI/PendingOrdersCard";
 
 function StatsCards() {
     return (
-          <div className="px-6 space-y-8 md:space-y-0 md:flex justify-between py-6  ">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <CustomersCard />
             <PendingOrdersCard />
             <IncomeStatCard />

@@ -3,7 +3,7 @@ import UserLayout from "../components/user/userLayout";
 import ClientsTable from "../components/user/clients-page/ClientsTable";
 import EditCustomerForm from "../components/user/clients-page/EditCustomerForm";
 import TableSearchBar from "../components/user/clients-page/UI/TableSearchBar";
-import EditDeleteBtns from "../components/user/clients-page/UI/EditDeleteBtns";
+import ActionButtonRow from "../components/UI/ActionButtonRow";
 import AddCustomerForm from "../components/user/clients-page/AddCustomerForm";
 import { useMutation, useQuery } from "@apollo/client";
 import { DELETE_CUSTOMER_MUTATION, GET_BUSSINESS_CUSTOMERS_QUERY } from "../mutations/customers";
@@ -91,38 +91,40 @@ function ClientsPage(){
 
     return (
         <UserLayout>
-                <div className=" px-2 md:px-4  flex flex-col justify-center">
-                    <div className="space-y-6 md:space-y-0 md:flex items-center justify-between px-5 mb-4">
-                        <TableSearchBar 
-                            filteredRows={filteredRows} 
-                            searchTerm={searchTerm} 
+                <div className="p-4 md:p-6 space-y-4">
+                    <div className="flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
+                        <TableSearchBar
+                            filteredRows={filteredRows}
+                            searchTerm={searchTerm}
                             handleSearch={handleSearch}
-                            type={"customers"} 
+                            type={"customers"}
 
                             />
-                        <EditDeleteBtns 
-                            selectedRows={selectedRows} 
-                            handleDelete={handleDelete} 
-                            handleEdit={handleEdit}
-                            handleView={handleView}
-                            handleAddClient={handleAddClient}
-
+                        <ActionButtonRow
+                            onDelete={handleDelete}
+                            deleteDisabled={selectedRows?.length === 0}
+                            middleActions={[
+                                { label: "View", onClick: handleView, disabled: selectedRows?.length !== 1, color: "secondary" },
+                                { label: "Edit", onClick: handleEdit, disabled: selectedRows?.length !== 1 },
+                            ]}
+                            onAdd={handleAddClient}
+                            addLabel="Add Client"
                             />
 
                       </div>
-                      <div className="w-[22.5rem] md:w-full my-4 md:my-0">
+                      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
                             {
-                              loading ? 
-                                <TableSkeleton /> : 
-                                <ClientsTable  
-                                filteredRows={filteredRows} 
+                              loading ?
+                                <TableSkeleton /> :
+                                <ClientsTable
+                                filteredRows={filteredRows}
                                 handleSelectionChange={handleSelectionChange}
-                                    
+
                                 />
-                              
+
                             }
                         </div>
-                    
+
                     <EditCustomerForm 
                         isEditOpen={isEditOpen} 
                         setIsEditOpen={setIsEditOpen} 

@@ -50,7 +50,7 @@ const TableSkeleton = ({ rowCount = 5 }) => {
       <DataGrid
         rows={skeletonRows}
         columns={columns}
-        disableSelectionOnClick
+        disableRowSelectionOnClick
         checkboxSelection
         hideFooter
         autoHeight

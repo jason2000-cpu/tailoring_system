@@ -69,7 +69,7 @@ function ViewCustomerDialog({ isViewOpen, viewRow, setIsViewOpen }) {
                     <span className="flex justify-end my-4 font-bold mx-10">ID#  {viewRow?.id}</span>
                     <div>
                         <span className="font-bold underline underline-offset-4 text-light-green ">Personal Details</span>
-                        <div className="my-4 ml-4 grid grid-cols-2">
+                        <div className="my-4 ml-4 grid grid-cols-1 md:grid-cols-2 gap-2">
                             <div className="flex flex-col">
                                 <span className="text-sm font-semibold">First Name</span>
                                 <span className="ml-4">{viewRow?.Fname}</span>
@@ -79,7 +79,7 @@ function ViewCustomerDialog({ isViewOpen, viewRow, setIsViewOpen }) {
                                 <span className="ml-4">{viewRow?.Sname}</span>
                             </div>
                         </div>
-                        <div className="my-4 ml-4 grid grid-cols-2">
+                        <div className="my-4 ml-4 grid grid-cols-1 md:grid-cols-2 gap-2">
                             <div className="flex flex-col">
                                 <span className="text-sm font-semibold">Email</span>
                                 <span className="ml-4">{viewRow?.email || "No Email"}</span>
@@ -95,7 +95,7 @@ function ViewCustomerDialog({ isViewOpen, viewRow, setIsViewOpen }) {
                         {
                             viewRow?.measurements ? (
                                 <div>
-                                    <div className="my-4 ml-4 grid grid-cols-2">
+                                    <div className="my-4 ml-4 grid grid-cols-1 md:grid-cols-2 gap-2">
                                         <div className="flex flex-col">
                                             <span className="text-sm font-semibold">Height</span>
                                             <span className="ml-4">{viewRow?.measurements?.height}</span>
@@ -105,7 +105,7 @@ function ViewCustomerDialog({ isViewOpen, viewRow, setIsViewOpen }) {
                                             <span className="ml-4">{viewRow?.measurements?.hand}</span>
                                         </div>
                                     </div>
-                                    <div className="my-4 ml-4 grid grid-cols-2">
+                                    <div className="my-4 ml-4 grid grid-cols-1 md:grid-cols-2 gap-2">
                                         <div className="flex flex-col">
                                             <span className="text-sm font-semibold">Shoulders</span>
                                             <span className="ml-4">{viewRow?.measurements?.shoulders}</span>
@@ -115,7 +115,7 @@ function ViewCustomerDialog({ isViewOpen, viewRow, setIsViewOpen }) {
                                             <span className="ml-4">{viewRow?.measurements?.chest}</span>
                                         </div>
                                     </div>
-                                    <div className="my-4 ml-4 grid grid-cols-2">
+                                    <div className="my-4 ml-4 grid grid-cols-1 md:grid-cols-2 gap-2">
                                         <div className="flex flex-col">
                                             <span className="font-semibold">Waist</span>
                                             <span className="ml-4">{viewRow?.measurements?.waist}</span>

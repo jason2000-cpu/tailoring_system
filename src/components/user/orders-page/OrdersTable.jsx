@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { DataGrid } from '@mui/x-data-grid';
-import Paper from '@mui/material/Paper';
 import { Button } from "@mui/material";
 import { useReactToPrint } from 'react-to-print';
 import Receipt from './UI/Receipt';
@@ -114,25 +113,22 @@ function OrdersTable({ filteredRows, handleSelectionChange, handleAddPayment }) 
   ];
 
     return (
-        <Paper className={`md:w-full overflow-x-auto md:h-[54vh]`}>
-
-        {/* DataGrid Table */}
+        <div className="w-full md:h-[54vh]">
         <DataGrid
           rows={filteredRows}
           columns={columns}
-          pageSize={2}
-          rowsPerPageOptions={[5, 10]}
+          initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
+          pageSizeOptions={[10, 25, 50]}
           checkboxSelection
-          disableSelectionOnClick
+          disableRowSelectionOnClick
           onRowSelectionModelChange={handleSelectionChange}
           sx={{ border: 0 }}
-          // rowHeight={0}
         />
 
         <div className='hidden'>
           { selectedOrder && <Receipt ref={receiptRef} order={selectedOrder} /> }
-        </div>  
-      </Paper>
+        </div>
+      </div>
     )
 }
 

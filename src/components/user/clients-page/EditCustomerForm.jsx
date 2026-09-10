@@ -64,7 +64,7 @@ function EditCustomerForm({ isEditOpen, setIsEditOpen, setEditRow, editRow, refe
         <Dialog open={isEditOpen} onClose={() => setIsEditOpen(false)}>
             <DialogTitle>Edit User</DialogTitle>
             <DialogContent>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div className="w-full">
                         <TextField
                             label="First Name"
@@ -86,7 +86,7 @@ function EditCustomerForm({ isEditOpen, setIsEditOpen, setEditRow, editRow, refe
                         {errors.Sname && <p className="text-[12px] text-[#ff0000a1]">{errors.Sname.message}</p>}
                     </div>
                 </div>
-                <div className="md:grid grid-cols-2 gap-10 mb-1">
+                <div className="space-y-2 md:space-y-0 md:grid grid-cols-2 gap-10 mb-1">
                     <div>
                         <TextField
                             label="Email (optional)"

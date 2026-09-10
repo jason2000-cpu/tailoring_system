@@ -1,5 +1,4 @@
 import PropTypes from "prop-types"
-import StatsCards from "./StatsCards"
 import Layout from "../Layout";
 
 
@@ -7,8 +6,7 @@ function UserLayout({ children }) {
 
     return (
       <Layout>
-            <StatsCards />
-            <div className="">
+            <div>
               { children }
             </div>
       </Layout>

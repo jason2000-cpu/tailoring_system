@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import { DataGrid } from '@mui/x-data-grid';
-import Paper from '@mui/material/Paper';
 
 
 function HistoryTable({ filteredRows, handleSelectionChange }) {
@@ -51,21 +50,18 @@ function HistoryTable({ filteredRows, handleSelectionChange }) {
   ];
 
     return (
-        <Paper sx={{ height: 390, width: '100%', padding: 0, }}>
-
-        {/* DataGrid Table */}
+        <div style={{ height: 390, width: '100%' }}>
         <DataGrid
           rows={filteredRows}
           columns={columns}
-          pageSize={2}
-          rowsPerPageOptions={[5, 10]}
+          initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
+          pageSizeOptions={[10, 25, 50]}
           checkboxSelection
-          disableSelectionOnClick
+          disableRowSelectionOnClick
           onRowSelectionModelChange={handleSelectionChange}
           sx={{ border: 0 }}
-          // rowHeight={0}
         />
-      </Paper>
+      </div>
     )
 }
 

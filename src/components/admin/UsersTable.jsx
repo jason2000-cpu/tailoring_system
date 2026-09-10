@@ -1,17 +1,13 @@
 import PropTypes from "prop-types";
-import { useState } from "react";
-import { Paper, Avatar, Button } from "@mui/material";
+import { Avatar, Button } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { useMutation, useQuery } from "@apollo/client";
 import { FETCH_ALL_USERS_QUERY, TOGGLE_ACTIVATION_MUTATION } from "../../mutations/user";
 import { ScaleLoadingSpinner } from "../user/UI/LoadingSpinner";
-import AlertHandler from "../AlertHandler";
+import { useAlert } from "../../hooks/useAlert";
 
 function UsersTable({ filteredRows, handleSelectionChange }) {
-    const [ message, setMessage ] = useState('')
-    const [ openAlert, setOpenAlert ] = useState(false);
-    const [ severity, setSeverity ] = useState('');
-
+    const { notify } = useAlert();
     const { refetch } = useQuery(FETCH_ALL_USERS_QUERY);
     const [ toggleActivation, { loading }] = useMutation(TOGGLE_ACTIVATION_MUTATION);
 
@@ -19,19 +15,14 @@ function UsersTable({ filteredRows, handleSelectionChange }) {
       try {
         const response = await toggleActivation({ variables: { userId: Number(row.id) }})
         const { status, message } = response.data.toggleActivation;
-        // console.log(status, message)
         if (status === 'Success') {
-          setMessage(message)
-          setOpenAlert(true);
-          setSeverity('success')
+          notify(message, 'success');
           await refetch();
         }
 
       }catch(error) {
         console.log(error.message)
-        setMessage(error.message)
-        setOpenAlert(true);
-        setSeverity('error')
+        notify(error.message, 'error');
       }
     }
 
@@ -134,7 +125,8 @@ function UsersTable({ filteredRows, handleSelectionChange }) {
                     user.accountStatus ? (
                         <Button
                             variant="outlined"
-                            
+                            color="error"
+                            size="small"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 handleActivation(params.row)
@@ -144,6 +136,9 @@ function UsersTable({ filteredRows, handleSelectionChange }) {
                         </Button>
                     ) : (
                         <Button
+                        variant="contained"
+                        color="primary"
+                        size="small"
                         onClick={(e) => {
                             e.stopPropagation();
                             handleActivation(params.row)
@@ -162,40 +157,26 @@ function UsersTable({ filteredRows, handleSelectionChange }) {
     ];
   
       return (
-        <div>
-            <Paper className="md:w-full overflow-x-auto md:h-[390px]" >
-      
-              {/* DataGrid Table */}
+        <div className="md:w-full overflow-x-auto md:h-[390px]">
               <DataGrid
                 rows={filteredRows}
                 columns={columns}
-                pageSize={2}
-                rowsPerPageOptions={[5, 10]}
+                initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
+                pageSizeOptions={[10, 25, 50]}
                 checkboxSelection
-                disableSelectionOnClick
+                disableRowSelectionOnClick
                 onRowSelectionModelChange={handleSelectionChange}
                 sx={{ border: 0 }}
-                // rowHeight={0}
               />
-        
-            </Paper>
             {
               loading && <ScaleLoadingSpinner loading={loading} />
             }
-
-            <AlertHandler 
-                severity={severity} 
-                openAlert={openAlert} 
-                setOpenAlert={setOpenAlert} 
-                message={message}
-            />
         </div>
       )
   }
-  
+
   UsersTable.propTypes = {
     filteredRows: PropTypes.array.isRequired,
     handleSelectionChange: PropTypes.func.isRequired,
-    handleAddUser: PropTypes.func.isRequired
   }
 export default UsersTable;

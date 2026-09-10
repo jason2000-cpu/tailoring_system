@@ -1,48 +1,27 @@
-
 import { useQuery } from "@apollo/client";
-import { useContext, useEffect, useState } from "react";
-import { MdOutlineArrowRightAlt } from "react-icons/md";
-import { useNavigate } from "react-router";
+import { useContext } from "react";
 import { GET_LAST_30D_EXPENSES } from "../../../mutations/expenses";
 import AppContext from "../../../contexts/app/AppContext";
-
+import StatCard from "../../UI/StatCard";
 
 function ExpensesStatCard() {
-  const navigate = useNavigate();
-  const [ val, setVal ] = useState('')
-  const { data, error, } = useQuery(GET_LAST_30D_EXPENSES);
+  const { data, loading, error } = useQuery(GET_LAST_30D_EXPENSES);
   const { currency } = useContext(AppContext);
 
+  if (error) console.log(error);
 
-  useEffect(() => {
-    if(data) {
-    //   console.log(data.getLast30DaysIncome)
-      const { total } = data.getLast30DaysExpenses;
-      setVal(total)
+  const total = data?.getLast30DaysExpenses?.total ?? 0;
 
-    }
-    if(error) console.log(error)
-  }, [data, error])
-
-
-    return (
-        <div className=" h-fit  md:w-64 border rounded">
-            <div className="flex items-center space-x-10  md:space-x-0 justify-between  px-2 py-1">
-                <div>
-                    <img className="h-10 w-10" src={`/static/images/expenses.png`} alt={"Expenses"} />
-                </div>
-                <div className="flex flex-col text-right">
-                    <span className="font-semibold text-2xl font-raleway">{currency}. {val.toLocaleString("en-KE")}</span>
-                    <span className="text-sm">Last 30 Days Expenses</span>
-                </div>
-            </div>
-            <div onClick={() => navigate("/exp-inc")} className="flex cursor-pointer  mt-2 justify-between items-center py-1 px-1  border-t">
-                <span>View Details</span>
-                <MdOutlineArrowRightAlt size={20} />
-            </div>
-        </div>
-    )
+  return (
+    <StatCard
+      icon="/static/images/expenses.png"
+      iconAlt="Expenses"
+      label="Last 30 Days Expenses"
+      value={`${currency}. ${total.toLocaleString("en-KE")}`}
+      path="/exp-inc"
+      loading={loading}
+    />
+  );
 }
-
 
 export default ExpensesStatCard;

@@ -8,9 +8,6 @@ import { useMutation } from '@apollo/client';
 import { useApolloClient } from '@apollo/client';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
 import { BiLogOutCircle } from 'react-icons/bi';
 import { userSideBarItems, adminSideBarItems } from '../../../utils/sideBarItems';
 import AppContext from '../../../contexts/app/AppContext';
@@ -46,39 +43,41 @@ function DrawerMenu({ open, setOpen}) {
   };
 
   const DrawerList = (
-    <Box className="flex flex-col justify-between py-2 h-full" sx={{ width: 200 }} role="presentation" onClick={toggleDrawer(false)}>
+    <Box className="flex flex-col justify-between py-4 h-full bg-green-600" sx={{ width: 240 }} role="presentation" onClick={toggleDrawer(false)}>
       <div>
-          <div className='flex items-center pl-6 space-x-2'>
-                <img src={logo} alt={ businessName} />
-                <span className='font-rubik '>{businessName?.split(" ")[0]} </span>
+          <div className='flex items-center pl-5 pb-6 space-x-2'>
+                <img className="h-8 w-8 object-contain" src={logo} alt={ businessName} />
+                <span className='font-heading font-semibold text-white'>{businessName?.split(" ")[0]}</span>
             </div>
-          <List>
+          <List className="px-2 space-y-1">
             {navItems.map((item, index) => (
               <ListItem key={index} disablePadding>
-                <ListItemButton>
-                  <ListItemIcon>
-                    {
-                        React.createElement( item.logo, { size: 20, className: "text-light-green"})
+                <NavLink
+                    to={item.path} key={item.id}
+                    className={({ isActive }) =>
+                        `${isActive ? "bg-white text-green-700" : "text-green-50"} w-full flex items-center gap-3 rounded-lg px-3 py-2.5`
                     }
-                  </ListItemIcon>
-                    <NavLink 
-                        to={item.path} key={item.id}
-                        className={({ isActive }) =>
-                            `${isActive ? "text-light-green" : ""}flex items-center cursor-pointer space-x-2`
-                        } 
-                        >
-                            <ListItemText primary={item.name} />
-                    </NavLink>
-                </ListItemButton>
+                    >
+                        {({ isActive }) => (
+                            <>
+                                {React.createElement(item.logo, { size: 20, className: isActive ? "text-green-700 shrink-0" : "text-green-50 shrink-0" })}
+                                <span className="text-sm font-semibold font-heading">{item.name}</span>
+                            </>
+                        )}
+                </NavLink>
               </ListItem>
             ))}
           </List>
       </div>
 
-      <div onClick={handleLogout} className="flex items-center justify-center mb-2 space-x-2 cursor-pointer">
-          <BiLogOutCircle size={24} className="text-light-green" />
-          <span className="font-semibold">Logout</span>
-      </div>
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="flex items-center justify-center gap-2 mx-2 py-2.5 rounded-lg text-green-50 hover:bg-white/10 transition-colors"
+      >
+          <BiLogOutCircle size={20} />
+          <span className="text-sm font-semibold">Logout</span>
+      </button>
     </Box>
   );
 
